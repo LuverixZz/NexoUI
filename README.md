@@ -6,6 +6,49 @@ It is one file. No dependencies, no assets to download: icons are `rbxassetid://
 
 Not tested on every executor. If something breaks, open an issue with the executor name and the console error.
 
+## Screenshots
+
+Taken from `Example.lua` on a phone, theme Aurora. The player name in the sidebar card is replaced.
+
+<p>
+<img src="docs/images/switch.webp" width="49%" alt="Switches">
+<img src="docs/images/switch-options.webp" width="49%" alt="Switch with settings panel">
+</p>
+<p>
+<img src="docs/images/slider.webp" width="49%" alt="Sliders">
+<img src="docs/images/input.webp" width="49%" alt="Textbox and keybind">
+</p>
+<p>
+<img src="docs/images/dropdown.webp" width="49%" alt="Dropdowns">
+<img src="docs/images/choice.webp" width="49%" alt="Checkbox, radio and segmented">
+</p>
+
+Notifications (info, success, warning, error, with actions, loading):
+
+<p>
+<img src="docs/images/notify-info.webp" width="32%" alt="Info notification">
+<img src="docs/images/notify-success.webp" width="32%" alt="Success notification">
+<img src="docs/images/notify-warning.webp" width="32%" alt="Warning notification">
+</p>
+<p>
+<img src="docs/images/notify-error.webp" width="32%" alt="Error notification">
+<img src="docs/images/notify-actions.webp" width="32%" alt="Notification with buttons">
+<img src="docs/images/notify-loading.webp" width="32%" alt="Loading notification">
+</p>
+
+Dialogs (info, question, warning, danger, three buttons, with input):
+
+<p>
+<img src="docs/images/dialog-info.webp" width="32%" alt="Info dialog">
+<img src="docs/images/dialog-question.webp" width="32%" alt="Question dialog">
+<img src="docs/images/dialog-warning.webp" width="32%" alt="Warning dialog">
+</p>
+<p>
+<img src="docs/images/dialog-danger.webp" width="32%" alt="Danger dialog">
+<img src="docs/images/dialog-three-buttons.webp" width="32%" alt="Three button dialog">
+<img src="docs/images/dialog-input.webp" width="32%" alt="Dialog with input">
+</p>
+
 ## Load it
 
 ```lua
