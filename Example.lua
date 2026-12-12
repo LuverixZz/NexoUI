@@ -15,7 +15,9 @@ local Window = Library:CreateWindow({
 	Version = "v1.0",
 	ConfigFolder = "NexoTester",
 	ToggleKey = Enum.KeyCode.J,
-	Discord = "discord.gg/yourinvite",
+	Discord = "discord.gg/yourinvite",   -- set to false to remove the Discord button and card
+	-- Profile = false,                  -- hide the player card in the sidebar
+	-- ToggleButton = false,             -- remove the bar at the top
 })
 
 local function stamp() return os.date("%H:%M:%S") end

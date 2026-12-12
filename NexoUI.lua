@@ -4709,7 +4709,7 @@ function Window:CreateSettingsTab(opts)
 		if Library.Flags.UI_BgColorOn then Library:SetBackgroundColor(c) end
 	end })
 	ap:AddSlider({ Name = "Animation Speed", Icon = "bolt", Min = 0.5, Max = 3, Increment = 0.1, Default = P.AnimSpeed, Suffix = "x", Flag = "UI_AnimSpeed", Callback = function(v) P.AnimSpeed = v end })
-	ap:AddToggle({ Name = "Show User", Icon = "user", Default = true, Flag = "UI_ShowUser", Callback = function(v) self:SetUserVisible(v) end })
+	ap:AddToggle({ Name = "Show User", Icon = "user", Default = self.UserShown ~= false, Flag = "UI_ShowUser", Callback = function(v) self:SetUserVisible(v) end })
 	ap:AddToggle({ Name = "Show FPS", Icon = "pulse", Default = false, Flag = "UI_ShowFPS", Callback = function(v) self.ShowFPS = v self:_statsRefresh() end })
 	ap:AddToggle({ Name = "Show Ping", Icon = "wifi", Default = false, Flag = "UI_ShowPing", Callback = function(v) self.ShowPing = v self:_statsRefresh() end })
 
@@ -5042,6 +5042,22 @@ function Window:CreateSettingsTab(opts)
 	return tab
 end
 
+-- Reads the Discord setup from window/dashboard options.
+-- Discord = false | "discord.gg/x" | { Enabled = true, Invite = "...", Title = "...", Color = Color3 }
+function FX.DiscordCfg(opts)
+	local d = opts.Discord
+	if opts.DiscordEnabled == false or d == false then return nil end
+	local inv, title, color = d, opts.DiscordTitle, opts.DiscordColor
+	if type(d) == "table" then
+		if d.Enabled == false then return nil end
+		inv = d.Invite or d.Link or d.Url
+		title = d.Title or title
+		color = d.Color or color
+	end
+	if type(inv) ~= "string" or inv == "" then return nil end
+	return { Invite = inv, Title = title, Color = color }
+end
+
 function Window:CreateDashboard(opts)
 	opts = opts or {}
 	local win = self
@@ -5286,9 +5302,11 @@ function Window:CreateDashboard(opts)
 		tRegion:Set(ok and code and tostring(code) or "N/A")
 	end)
 
-	local hasDisc = type(opts.Discord) == "string" and opts.Discord ~= ""
+	local dcfg
+	if opts.Discord ~= nil or opts.DiscordEnabled ~= nil then dcfg = FX.DiscordCfg(opts) else dcfg = win.DiscordCfg end
+	local hasDisc = dcfg ~= nil
 	local rc = new("Frame", { Position = UDim2.new(0.56, 4, 0, 0), Size = UDim2.new(0.44, -4, 1, 0), Parent = rowB })
-	local exCard = panel(rc, UDim2.new(1, 0, 0, hasDisc and 97 or 202))
+	local exCard = panel(rc, UDim2.new(1, 0, 0, 97))
 	win:_register({ Name = "Executor", Kind = "Card", Tab = tab, Row = exCard, Icon = "cpu", Extra = "Dashboard" })
 
 	local exName, exVer = "Unknown", "Executor"
@@ -5343,12 +5361,12 @@ function Window:CreateDashboard(opts)
 		local disc = panel(rc, UDim2.new(1, 0, 0, 97), UDim2.fromOffset(0, 105))
 		glow(disc, NumberSequence.new(1, 0), 0).BackgroundTransparency = 0.76
 		iconTile(disc, "chat", 34, 18, { Position = UDim2.fromOffset(12, 12) })
-		new("TextLabel", { Text = opts.DiscordTitle or "Join the Discord", Font = FONT_BOLD, TextSize = 14, Fg = "Text", Position = UDim2.fromOffset(54, 13), Size = UDim2.new(1, -64, 0, 18), TextTruncate = Enum.TextTruncate.AtEnd, Parent = disc })
+		new("TextLabel", { Text = dcfg.Title or "Join the Discord", Font = FONT_BOLD, TextSize = 14, Fg = "Text", Position = UDim2.fromOffset(54, 13), Size = UDim2.new(1, -64, 0, 18), TextTruncate = Enum.TextTruncate.AtEnd, Parent = disc })
 		local discSub = new("TextLabel", { Text = "Tap to copy the invite", Fg = "SubText", TextSize = 10, Position = UDim2.fromOffset(54, 31), Size = UDim2.new(1, -64, 0, 14), Parent = disc })
 		local invite = new("Frame", { Bg = "Element", Position = UDim2.fromOffset(12, 61), Size = UDim2.new(1, -24, 0, 26), Parent = disc })
 		corner(invite, 8)
 		stroke(invite)
-		new("TextLabel", { Text = opts.Discord, Fg = "Text", TextSize = 11, Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -34, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd, Parent = invite })
+		new("TextLabel", { Text = dcfg.Invite, Fg = "Text", TextSize = 11, Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -34, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd, Parent = invite })
 		makeIcon(invite, "copy", 13, "SubText", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -9, 0.5, 0) })
 		local hz = hitZone(disc, { ZIndex = 6 })
 		local invStroke = invite:FindFirstChildOfClass("UIStroke")
@@ -5362,14 +5380,14 @@ function Window:CreateDashboard(opts)
 				if invStroke then tween(invStroke, { Color = Theme.Stroke }, 0.2) end
 			end)
 		onClick(hz, function(pos)
-			local ok = copy(opts.Discord)
+			local ok = copy(dcfg.Invite)
 			discSub.Text = ok and "Invite copied!" or "Clipboard not supported"
 			task.delay(1.8, function()
 				if discSub.Parent then discSub.Text = "Tap to copy the invite" end
 			end)
 			Library:Notify({ Title = "Discord", Content = ok and "Invite copied to clipboard." or "Your executor has no clipboard.", Icon = "chat" })
 			local req = (syn and syn.request) or (http and http.request) or http_request or request
-			local code = opts.Discord:match("discord%.gg/([%w%-_]+)") or opts.Discord:match("discord%.com/invite/([%w%-_]+)")
+			local code = dcfg.Invite:match("discord%.gg/([%w%-_]+)") or dcfg.Invite:match("discord%.com/invite/([%w%-_]+)")
 			if req and code then
 				task.spawn(function()
 					pcall(req, {
@@ -5379,6 +5397,22 @@ function Window:CreateDashboard(opts)
 					})
 				end)
 			end
+		end)
+	end
+
+	if not hasDisc then
+		-- Discord off: this slot shows a small "Quick Info" card instead.
+		local qi = panel(rc, UDim2.new(1, 0, 0, 97), UDim2.fromOffset(0, 105))
+		win:_register({ Name = "Quick Info", Kind = "Card", Tab = tab, Row = qi, Icon = "keyboard", Extra = "Dashboard" })
+		head(qi, "keyboard", "Quick Info")
+		local qg = grid(qi, 2, TILE_H, UDim2.fromOffset(10, 40), UDim2.new(1, -20, 0, TILE_H))
+		D.KeyTile = tile(qg, "UI Key", win.ToggleKey and win.ToggleKey.Name or "-", 1)
+		local tPlace = tile(qg, "Place ID", tostring(game.PlaceId), 2)
+		tPlace:Click(function()
+			local ok = copy(tostring(game.PlaceId))
+			tPlace:Set(ok and "Copied!" or "Not supported")
+			task.delay(1.6, function() tPlace:Set(tostring(game.PlaceId)) end)
+			Library:Notify({ Title = "Place ID", Content = ok and "Copied to clipboard." or "Your executor has no clipboard.", Icon = "copy" })
 		end)
 	end
 
@@ -5652,6 +5686,7 @@ function Window:CreateDashboard(opts)
 		tFps:Set(string.format("%d FPS", math.floor(fps + 0.5)), fps >= 55 and GOOD or fps >= 30 and WARN or BAD, true)
 		tUp:Set(clock(workspace.DistributedGameTime), nil, true)
 		sessionLbl.Text = clock(os.clock() - born)
+		if D.KeyTile then D.KeyTile:Set(win.ToggleKey and win.ToggleKey.Name or "-", nil, true) end
 	end
 
 	local acc, accSec, accFr, accRot = 0, 0, 0, 0
@@ -6409,7 +6444,9 @@ function Library:CreateWindow(opts)
 		self:_queueFilter(sbox.Text)
 	end)
 
-	local hasDisc = type(opts.Discord) == "string" and opts.Discord ~= ""
+	local dcfg = FX.DiscordCfg(opts)
+	self.DiscordCfg = dcfg
+	local hasDisc = dcfg ~= nil
 	self._discExtra = hasDisc and 38 or 0
 	self.TabClip = new("Frame", {
 		Name = "TabClip", Position = UDim2.fromOffset(0, TABCLIP_Y), Size = UDim2.new(1, 0, 1, -(TABCLIP_Y + 60 + self._discExtra)), ClipsDescendants = true, Parent = Sidebar,
@@ -6459,14 +6496,14 @@ function Library:CreateWindow(opts)
 	if hasDisc then
 		local DP = pill3D(Sidebar, {
 			Name = "DiscordButton", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -58),
-			Size = UDim2.new(1, -16, 0, 35), Lip = 3, Mix = 1, Tone = (typeof(opts.DiscordColor) == "Color3") and opts.DiscordColor or Color3.fromRGB(88, 101, 242), ZIndex = 5,
+			Size = UDim2.new(1, -16, 0, 35), Lip = 3, Mix = 1, Tone = (typeof(dcfg.Color) == "Color3") and dcfg.Color or Color3.fromRGB(88, 101, 242), ZIndex = 5,
 		})
 		local dbtn = DP.Host
 		self.DiscordBtn = dbtn
 		local dic = makeIcon(DP.Content, "chat", 14, nil, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0) })
 		DP:BindIcon(dic)
 		DP:BindLabel(new("TextLabel", {
-			Text = opts.DiscordTitle or "Join the Discord", Font = FONT_BOLD, TextSize = 12,
+			Text = dcfg.Title or "Join the Discord", Font = FONT_BOLD, TextSize = 12,
 			Position = UDim2.fromOffset(36, 0), Size = UDim2.new(1, -44, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd, Parent = DP.Content,
 		}))
 		local dhit = hitZone(dbtn, { ZIndex = 7 })
@@ -6474,10 +6511,13 @@ function Library:CreateWindow(opts)
 		onClick(dhit, function(pos)
 			DP:Flash()
 			local clip = setclipboard or toclipboard or (syn and syn.write_clipboard)
-			local ok = clip and pcall(clip, opts.Discord) or false
+			local ok = clip and pcall(clip, dcfg.Invite) or false
 			Library:Notify({ Title = "Discord", Content = ok and "Invite copied to clipboard." or "Your executor has no clipboard.", Icon = "chat" })
 		end)
 	end
+
+	self.UserShown = opts.Profile ~= false
+	if not self.UserShown then self:SetUserVisible(false) end
 
 	self.Content = new("Frame", { Position = UDim2.fromOffset(SIDEBAR_W + SIDE_GAP * 2, 0), Size = UDim2.new(1, -(SIDEBAR_W + SIDE_GAP * 2), 1, 0), ClipsDescendants = true, Parent = Body })
 

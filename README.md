@@ -78,7 +78,24 @@ Tabs with the same `Group` text are listed under one heading in the sidebar.
 | `Version` | string | Small tag next to the name |
 | `ConfigFolder` | string | Folder name for saved configs |
 | `ToggleKey` | Enum.KeyCode | Show/hide key. Default `J` |
-| `Discord` | string | Invite shown in the sidebar button |
+| `Discord` | string, table or `false` | Invite for the sidebar button and the Home card. See below |
+| `Profile` | boolean | `false` hides the player card at the bottom of the sidebar |
+| `ToggleButton` | boolean | `false` removes the small bar at the top that shows/hides the UI |
+
+### Turning parts off
+
+Discord can be a string, a table, or `false`:
+
+```lua
+Discord = "discord.gg/yourinvite"                       -- on
+Discord = { Invite = "discord.gg/yourinvite", Title = "Join us", Color = Color3.fromRGB(88, 101, 242) }
+Discord = { Enabled = false }                           -- off
+Discord = false                                         -- off
+```
+
+When it is off the sidebar button is gone and the Home card is replaced by a small "Quick Info" card (UI key and place id, tap the place id to copy it). Leaving `Discord` out does the same thing.
+
+`CreateDashboard` reads the same option. Pass it there only if the Home page should differ from the window.
 
 ## Controls
 
