@@ -9,18 +9,18 @@ Not tested on every executor. If something breaks, open an issue with the execut
 ## Load it
 
 ```lua
-getgenv().NexoUI_NoDemo = true
 local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/LuverixZz/NexoUI/refs/heads/main/NexoUI.lua"))()
 ```
 
-Set `NexoUI_NoDemo` before loading. Without it the file opens its own test window (and asks for the key `123`), which you do not want in a real script.
+`NexoUI.lua` is only the library. Loading it does not open any window, it just returns `Library`.
+
+Want to see every component first? Run `Example.lua` (see Files below).
 
 Loading it a second time unloads the previous copy first, so re-executing is safe.
 
 ## Minimal example
 
 ```lua
-getgenv().NexoUI_NoDemo = true
 local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/LuverixZz/NexoUI/refs/heads/main/NexoUI.lua"))()
 
 local Window = Library:CreateWindow({
@@ -99,7 +99,7 @@ Section:AddLabel({ Title = "Info", Text = "Plain text block." })
 Section:AddDivider("Group name")
 ```
 
-Also available: `AddRadio`, `AddSegmented`, `AddChips`, `AddStepper`, `AddProgress`, `AddLog`. Their exact options are easiest to read from the demo at the bottom of `NexoUI.lua` (search for the function name).
+Also available: `AddRadio`, `AddSegmented`, `AddChips`, `AddStepper`, `AddProgress`, `AddLog`. Their exact options are easiest to read from `Example.lua` (search for the function name).
 
 A toggle can carry a small settings panel with `Options`:
 
@@ -197,15 +197,22 @@ Icons are referred to by name: `home`, `user`, `settings`, `bell`, `check`, `clo
 
 ## Notes for people (and tools) that generate scripts with it
 
-- Always set `getgenv().NexoUI_NoDemo = true` before `loadstring`, otherwise the test window opens.
+- `NexoUI.lua` is the library: load it with `loadstring` and use the returned `Library`. Do not copy the contents of `Example.lua` into a new script, it is only a tester.
 - The hierarchy is Window, Tab, Section, control. Controls are only added on a Section, not on a Tab or Window.
 - Use unique `Flag` strings. Two controls with the same flag overwrite each other.
 - Callbacks receive the new value (boolean for toggles, number for sliders, string for dropdowns/textboxes, `Enum.KeyCode` for keybinds, `Color3` for color pickers).
 - `Side` on a section is `"Left"` or `"Right"`. Leave the right side unused and the left one takes the full width.
 - Do not call `Library:KeySystem` and then keep building the UI if it returned `false`. Return instead.
 - Wrap risky game code inside callbacks with `pcall` so one error does not stop later callbacks.
-- The demo at the bottom of `NexoUI.lua` uses every control and is the best reference for exact option names.
+- `Example.lua` uses every control and is the best reference for exact option names.
 
 ## Files
 
-- `NexoUI.lua` the library, plus a demo window that only runs when `NexoUI_NoDemo` is not set.
+- `NexoUI.lua` the library. Meant to be loaded by other scripts, it does nothing on its own.
+- `Example.lua` a tester window that uses every component (it asks for the key `123`). Run it to see what the library can do, or read it as a reference.
+
+Run the example:
+
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/LuverixZz/NexoUI/refs/heads/main/Example.lua"))()
+```
