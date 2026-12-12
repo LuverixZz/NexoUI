@@ -99,6 +99,8 @@ When it is off the sidebar button is gone and the Home card is replaced by a sma
 
 ## Controls
 
+A full guide with an example for every component (toggle with settings, sections, tabs, dialogs, key screen and so on) is in [docs/COMPONENTS.md](docs/COMPONENTS.md). The list below is the short version.
+
 Every control takes a table. `Name` and `Icon` are common to all of them. `Flag` is optional: give a control a unique `Flag` and its value is stored in `Library.Flags[flag]` and included when configs are saved.
 
 ```lua
@@ -226,6 +228,7 @@ Icons are referred to by name: `home`, `user`, `settings`, `bell`, `check`, `clo
 ## Files
 
 - `NexoUI.lua` the library. Meant to be loaded by other scripts, it does nothing on its own.
+- `docs/COMPONENTS.md` how to use every component, with examples.
 - `Example.lua` a tester window that uses every component (it asks for the key `123`). Run it to see what the library can do, or read it as a reference.
 
 Run the example:
