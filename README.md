@@ -1,0 +1,211 @@
+# NexoUI
+
+UI library for Roblox executors, written in Luau. It is the interface used by NexoHUB. It has a sidebar with tabs, section cards, the usual controls (toggle, slider, dropdown, textbox, keybind, color picker and a few more), notifications, confirm dialogs, themes, saved configs and an optional key screen.
+
+It is one file. No dependencies, no assets to download: icons are `rbxassetid://` images and nothing is written to disk except configs and the saved key.
+
+Not tested on every executor. If something breaks, open an issue with the executor name and the console error.
+
+## Load it
+
+```lua
+getgenv().NexoUI_NoDemo = true
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/LuverixZz/NexoUI/refs/heads/main/NexoUI.lua"))()
+```
+
+Set `NexoUI_NoDemo` before loading. Without it the file opens its own test window (and asks for the key `123`), which you do not want in a real script.
+
+Loading it a second time unloads the previous copy first, so re-executing is safe.
+
+## Minimal example
+
+```lua
+getgenv().NexoUI_NoDemo = true
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/LuverixZz/NexoUI/refs/heads/main/NexoUI.lua"))()
+
+local Window = Library:CreateWindow({
+	Name = "Nexo",
+	Title = "My Hub",
+	Subtitle = "v1.0",
+	ConfigFolder = "MyHub",
+	ToggleKey = Enum.KeyCode.J,
+})
+
+Window:CreateDashboard({ Name = "Home", Icon = "home", Group = "MAIN" })
+
+local Main = Window:AddTab({ Name = "Main", Icon = "home", Group = "MAIN", Description = "Basic features." })
+local Player = Main:AddSection({ Name = "Player", Icon = "user", Side = "Left" })
+
+Player:AddToggle({ Name = "Infinite Jump", Icon = "up", Flag = "InfJump", Callback = function(on)
+	print("infinite jump", on)
+end })
+
+Player:AddSlider({ Name = "Walk Speed", Icon = "bolt", Min = 16, Max = 200, Default = 16, Increment = 1, Flag = "Walk", Callback = function(v)
+	local hum = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+	if hum then hum.WalkSpeed = v end
+end })
+
+Player:AddButton({ Name = "Say hi", Icon = "bell", Style = "Primary", Callback = function()
+	Library:Notify({ Title = "Hi", Content = "Button works.", Duration = 3 })
+end })
+
+Window:CreateSettingsTab({ Group = "ACCOUNT" })
+```
+
+Order matters a little: create the window first, then tabs, then sections, then controls. `CreateSettingsTab` is usually last.
+
+## Structure
+
+```
+Library
+ └─ Window            Library:CreateWindow(opts)
+     ├─ Dashboard     Window:CreateDashboard(opts)      Home page (profile, server, friends)
+     ├─ Tab           Window:AddTab(opts)
+     │   └─ Section   Tab:AddSection(opts)              A card. Side = "Left" or "Right"
+     │       └─ controls   Section:AddToggle(...), AddSlider(...), ...
+     └─ Settings      Window:CreateSettingsTab(opts)    Theme, font, background, config, keybind
+```
+
+Tabs with the same `Group` text are listed under one heading in the sidebar.
+
+## Window options
+
+| Option | Type | Notes |
+|---|---|---|
+| `Name` | string | Short name next to the logo |
+| `Title` | string | Title in the header |
+| `Subtitle` | string | Small text under the title |
+| `Version` | string | Small tag next to the name |
+| `ConfigFolder` | string | Folder name for saved configs |
+| `ToggleKey` | Enum.KeyCode | Show/hide key. Default `J` |
+| `Discord` | string | Invite shown in the sidebar button |
+
+## Controls
+
+Every control takes a table. `Name` and `Icon` are common to all of them. `Flag` is optional: give a control a unique `Flag` and its value is stored in `Library.Flags[flag]` and included when configs are saved.
+
+```lua
+Section:AddToggle({ Name = "Auto Farm", Icon = "play", Default = false, Flag = "Farm", Callback = function(on) end })
+Section:AddCheckbox({ Name = "Option", Icon = "check", Default = true, Flag = "Opt", Callback = function(on) end })
+Section:AddSlider({ Name = "Speed", Icon = "bolt", Min = 0, Max = 100, Default = 50, Increment = 1, Suffix = "%", Flag = "Spd", Callback = function(v) end })
+Section:AddDropdown({ Name = "Mode", Icon = "list", Options = { "A", "B", "C" }, Default = "A", Flag = "Mode", Callback = function(v) end })
+Section:AddTextbox({ Name = "Name", Icon = "edit", Placeholder = "Type here...", Flag = "Name",
+	OnChanged = function(text) end,   -- every keystroke
+	Callback = function(text) end })  -- when the box loses focus / Enter
+Section:AddKeybind({ Name = "Action", Icon = "keyboard", Default = Enum.KeyCode.F, Flag = "Key", Callback = function(key) end })
+Section:AddColorPicker({ Name = "Color", Icon = "brush", Default = Color3.fromRGB(120, 80, 255), Flag = "Col", Callback = function(c) end })
+Section:AddButton({ Name = "Run", Icon = "play", Style = "Primary", Callback = function() end })  -- Style is optional
+Section:AddLabel({ Title = "Info", Text = "Plain text block." })
+Section:AddDivider("Group name")
+```
+
+Also available: `AddRadio`, `AddSegmented`, `AddChips`, `AddStepper`, `AddProgress`, `AddLog`. Their exact options are easiest to read from the demo at the bottom of `NexoUI.lua` (search for the function name).
+
+A toggle can carry a small settings panel with `Options`:
+
+```lua
+Section:AddToggle({ Name = "Aimbot", Icon = "bolt", Flag = "Aim", Options = function(g)
+	g:AddSlider({ Name = "FOV", Icon = "gauge", Min = 10, Max = 360, Default = 90, Flag = "AimFov" })
+	g:AddToggle({ Name = "Smooth", Icon = "wand", Default = true, Flag = "AimSmooth" })
+end })
+```
+
+Controls that return an object support `:Set(value)` and `:Get()`. Dropdowns also have `:Refresh(list)`. Textboxes have `:SetText(text)`.
+
+```lua
+local speed = Section:AddSlider({ Name = "Speed", Icon = "bolt", Min = 0, Max = 100, Default = 10, Flag = "Spd" })
+speed:Set(50)
+print(speed:Get(), Library.Flags.Spd)
+```
+
+## Notifications and dialogs
+
+```lua
+Library:Notify({ Title = "Saved", Content = "Config saved.", Type = "success", Duration = 3 })
+Library:Info("Title", "Text", 3)
+Library:Success("Title", "Text", 3)
+Library:Warn("Title", "Text", 3)
+Library:Error("Title", "Text", 3)
+```
+
+`Type` can be `info`, `success`, `warning`, `error`, `continue` or `loading`. `Icon` overrides the icon.
+
+```lua
+Library:Confirm({
+	Type = "question",            -- info, success, warning, danger, question, continue
+	Title = "Save changes?",
+	Content = "Your settings were modified.",
+	ConfirmText = "Save",
+	CancelText = "Discard",
+	Callback = function() end,    -- confirm pressed
+	OnCancel = function() end,    -- cancel pressed
+})
+```
+
+Use `ShowCancel = false` for a single-button dialog.
+
+## Key screen
+
+```lua
+if not Library:KeySystem({ Key = "my-key", Title = "My Hub", Subtitle = "Enter your key.", Link = "https://example.com/key" }) then
+	return
+end
+```
+
+It blocks until the key is right or the user closes it, and returns `true` or `false`. A correct key is remembered in `NexoKey.txt` (turn off with `Save = false`, change the file name with `File`). `Link` adds a "Get Key" button that copies the link.
+
+This check runs on the client, so anyone who reads the script can read the key. Treat it as a gate for casual use, not as protection.
+
+## Themes and settings
+
+```lua
+Library:SetTheme("Aurora")
+Library:SetAccent(Color3.fromRGB(120, 80, 255))
+Library:SetFont("Gotham")
+```
+
+Built-in themes: Nexo, Aurora (default), Daylight, Monochrome, Crimson, Ocean, Emerald, Violet, Amber, Prism, Synthwave, Cyberpunk, Midnight, Abyss, Nord, Dracula, Mocha, Sunset, Matrix, Sakura, Ice, Lavender.
+
+`Window:CreateSettingsTab()` adds a page where the user can change the theme, font, background, size and the UI key, and manage configs. If you do not want it, just do not call it.
+
+## Configs
+
+Values of controls that have a `Flag` can be saved and loaded:
+
+```lua
+Library:SaveConfig("default")
+Library:LoadConfig("default")
+Library:ListConfigs()
+Library:ExportConfig()          -- returns a string
+Library:ImportConfig(text)
+```
+
+This needs an executor with file functions (`writefile`, `readfile`, `isfile`, `makefolder`). Without them the UI still works and configs are just skipped.
+
+## Other calls
+
+```lua
+Window:Toggle(true)       -- show, false = hide
+Window:SelectTab(tab)
+Window:SetSize(w, h)
+Library:Copy(text)        -- to clipboard
+Library:Unload()          -- remove the UI and stop everything
+Library:RegisterIcon("name", "rbxassetid://123", "?")  -- add your own icon, third value is a text fallback
+```
+
+Icons are referred to by name: `home`, `user`, `settings`, `bell`, `check`, `close`, `warning`, `info`, `play`, `bolt`, `list`, `edit`, `key`, `keyboard`, `brush`, `gauge`, `wand`, `refresh`, `trash`, `link` and more. The full table is near the top of `NexoUI.lua`. An unknown name falls back to a small text glyph instead of erroring.
+
+## Notes for people (and tools) that generate scripts with it
+
+- Always set `getgenv().NexoUI_NoDemo = true` before `loadstring`, otherwise the test window opens.
+- The hierarchy is Window, Tab, Section, control. Controls are only added on a Section, not on a Tab or Window.
+- Use unique `Flag` strings. Two controls with the same flag overwrite each other.
+- Callbacks receive the new value (boolean for toggles, number for sliders, string for dropdowns/textboxes, `Enum.KeyCode` for keybinds, `Color3` for color pickers).
+- `Side` on a section is `"Left"` or `"Right"`. Leave the right side unused and the left one takes the full width.
+- Do not call `Library:KeySystem` and then keep building the UI if it returned `false`. Return instead.
+- Wrap risky game code inside callbacks with `pcall` so one error does not stop later callbacks.
+- The demo at the bottom of `NexoUI.lua` uses every control and is the best reference for exact option names.
+
+## Files
+
+- `NexoUI.lua` the library, plus a demo window that only runs when `NexoUI_NoDemo` is not set.
