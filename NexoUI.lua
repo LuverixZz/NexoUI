@@ -258,6 +258,13 @@ local Themes = {
 	},
 }
 
+Themes.Neon = {
+	Background = Color3.fromRGB(2, 14, 6), Sidebar = Color3.fromRGB(3, 20, 8),
+	Card = Color3.fromRGB(5, 26, 12), Element = Color3.fromRGB(9, 36, 17),
+	Hover = Color3.fromRGB(14, 52, 25), Stroke = Color3.fromRGB(12, 72, 28),
+	Text = Color3.fromRGB(245, 250, 246), SubText = Color3.fromRGB(146, 158, 148),
+	Accent = Color3.fromRGB(50, 254, 91), AccentText = Color3.fromRGB(2, 16, 4),
+}
 for _, t in pairs(Themes) do
 	t.Soft = t.Element:Lerp(t.Accent, 0.16)
 end
@@ -269,7 +276,7 @@ local Library = {
 	Flags = {}, Options = {}, Connections = {}, Windows = {},
 	Version = "1.0.0", ThemeName = "Aurora", FontName = "Gotham", FontList = FontList,
 	ThemeList = {
-		"Aurora", "Nexo", "Monochrome", "Prism", "Crimson", "Ocean", "Emerald", "Violet", "Amber", "Synthwave", "Cyberpunk",
+		"Aurora", "Nexo", "Neon", "Monochrome", "Prism", "Crimson", "Ocean", "Emerald", "Violet", "Amber", "Synthwave", "Cyberpunk",
 		"Midnight", "Abyss", "Nord", "Dracula", "Mocha", "Rose Gold", "Sunset", "Matrix", "Royal Gold",
 		"Daylight", "Sakura", "Ice", "Lavender",
 	},
@@ -426,7 +433,7 @@ local function applyTheme(name, instant)
 		Theme.AccentText = (ac.R * 0.299 + ac.G * 0.587 + ac.B * 0.114) > 0.55 and Color3.fromRGB(12, 12, 12) or Color3.new(1, 1, 1)
 		Theme.Soft = Theme.Element:Lerp(ac, 0.16)
 	end
-	if Library.NeonOn and (Theme.Background.R * 0.299 + Theme.Background.G * 0.587 + Theme.Background.B * 0.114) < 0.4 then
+	if Library.NeonOn and name ~= "Neon" and (Theme.Background.R * 0.299 + Theme.Background.G * 0.587 + Theme.Background.B * 0.114) < 0.4 then
 		-- Neon style: every surface and edge picks up a little of the accent
 		local a = Theme.Accent
 		for key, mix in pairs({ Background = 0.1, Sidebar = 0.13, Card = 0.11, Element = 0.15, Hover = 0.24, Stroke = 0.4 }) do
@@ -6224,10 +6231,10 @@ function Window:_applyBackground()
 	local function acc() return bgAcc() end
 	if bgName == "Neon" then
 		local nsk = NumberSequenceKeypoint.new
-		local function deep() return bgAcc():Lerp(Color3.new(0, 0, 0), 0.5) end
+		local function deep() return bgAcc():Lerp(Color3.new(0, 0, 0), 0.7) end
 		-- green glass wash over the whole window, strongest top left
 		local tint = new("Frame", { Size = UDim2.fromScale(1, 1), ZIndex = 0, Active = false, Parent = layer })
-		self:_bgAdd(tint, "BackgroundTransparency", 0.95, deep)
+		self:_bgAdd(tint, "BackgroundTransparency", 0.55, deep)
 		new("UIGradient", { Rotation = 35, Transparency = NumberSequence.new({ nsk(0, 0), nsk(0.55, 0.3), nsk(1, 0.7) }), Parent = tint })
 		-- soft bloom behind the sidebar and the header
 		blob(520, 380, 0.12, 0.08, 0.26, 0.22, 0.42, acc, 10)
@@ -6238,16 +6245,23 @@ function Window:_applyBackground()
 				Rotation = rot or 0, ZIndex = 0, Active = false, Parent = layer,
 			})
 			new("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = c })
-			self:_bgAdd(c, "BackgroundTransparency", base, acc)
-			new("UIGradient", { Rotation = 62, Transparency = NumberSequence.new({ nsk(0, 0.9), nsk(0.5, 0.35), nsk(1, 0) }), Parent = c })
+			self:_bgAdd(c, "BackgroundTransparency", base, function() return bgAcc():Lerp(Color3.new(0, 0, 0), 0.15) end)
+			new("UIGradient", { Rotation = 55, Transparency = NumberSequence.new({ nsk(0, 0.95), nsk(0.45, 0.5), nsk(1, 0) }), Parent = c })
 			local st = new("UIStroke", { Thickness = 1.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = c })
 			self:_bgAdd(st, "Transparency", edge, acc)
-			new("UIGradient", { Rotation = 62, Transparency = NumberSequence.new({ nsk(0, 1), nsk(0.6, 0.4), nsk(1, 0) }), Parent = st })
+			new("UIGradient", { Rotation = 55, Transparency = NumberSequence.new({ nsk(0, 0), nsk(0.5, 0.35), nsk(1, 1) }), Parent = st })
 			self:_bgLoop(c, { Position = UDim2.fromScale(x1, y1) }, time)
 		end
-		wave(1.05, 1.0, 0.96, 1.12, 0.9, 1.04, 0.3, 0.85, 11, -8)
-		wave(0.8, 0.72, 0.68, 1.2, 0.76, 1.1, 0.2, 0.7, 14, 10)
-		wave(0.7, 0.55, 0.02, -0.24, 0.1, -0.16, 0.22, 0.8, 13, 0)
+		wave(1.15, 1.05, 1.0, 1.22, 0.95, 1.14, 0.72, 0.8, 11, -6)
+		wave(0.9, 0.75, 0.78, 1.24, 0.84, 1.17, 0.5, 0.75, 14, 8)
+		wave(0.8, 0.45, 0.32, 1.32, 0.4, 1.26, 0.3, 0.85, 16, -3)
+		-- header strip: green fading downwards, with a lit line underneath
+		local hx = SIDEBAR_W + SIDE_GAP * 2
+		local hdr = new("Frame", { Position = UDim2.fromOffset(hx, 0), Size = UDim2.new(1, -hx, 0, HEADER_H), ZIndex = 0, Active = false, Parent = layer })
+		self:_bgAdd(hdr, "BackgroundTransparency", 0.4, acc)
+		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ nsk(0, 0), nsk(1, 0.82) }), Parent = hdr })
+		local hl = new("Frame", { Position = UDim2.fromOffset(hx, HEADER_H), Size = UDim2.new(1, -hx, 0, 1), ZIndex = 0, Active = false, Parent = layer })
+		self:_bgAdd(hl, "BackgroundTransparency", 0.65, acc)
 		return
 	end
 	blob(460, 320, 0.30, 0.15, 0.55, 0.40, 0.34, acc, 9)
@@ -6294,7 +6308,55 @@ function Window:SetNeon(on)
 		new("UIStroke", { Stk = "Accent", Thickness = 2.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = line })
 		self._neonLine = line
 	end
+	for _, b in ipairs(self._ctrlBacks or {}) do
+		if b.Parent then b.BackgroundTransparency = on and 0.6 or 1 end
+	end
+	self:_neonDeco()
 	for _, t in ipairs(self.Tabs or {}) do pcall(paintTab, t, false) end
+end
+
+-- Accent rims and inner glow for the window, sidebar, search box, Discord button and player card.
+function Window:_neonDeco()
+	for _, o in ipairs(self._neonDecoList or {}) do pcall(function() o:Destroy() end) end
+	self._neonDecoList = {}
+	for _, undo in ipairs(self._neonUndo or {}) do pcall(undo) end
+	self._neonUndo = {}
+	if not self.Neon or not self.Main then return end
+	local list = self._neonDecoList
+	local function rim(parent, rad, z, thick, tr)
+		local f = new("Frame", { Name = "NeonRim", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = z, Active = false, Parent = parent })
+		corner(f, rad)
+		new("UIStroke", { Stk = "Accent", Thickness = thick, Transparency = tr, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = f })
+		list[#list + 1] = f
+	end
+	local function glowIn(parent, rad, z, steps, tr0, gap)
+		for k = 1, steps do
+			local f = new("Frame", {
+				Name = "NeonInner", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.new(1, -k * gap, 1, -k * gap), ZIndex = z, Active = false, Parent = parent,
+			})
+			corner(f, math.max(rad - k * gap * 0.5, 2))
+			new("UIStroke", { Stk = "Accent", Thickness = 2, Transparency = math.min(tr0 + k * 0.09, 0.98), ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = f })
+			list[#list + 1] = f
+		end
+	end
+	glowIn(self.Main, 12, 19, 6, 0.4, 3)
+	if self.SideWrap then
+		rim(self.SideWrap, 14, 9, 1.5, 0.1)
+		glowIn(self.SideWrap, 14, 9, 4, 0.5, 3)
+	end
+	local search = self.SearchBox and self.SearchBox.Parent
+	if search then
+		local uc = search:FindFirstChildOfClass("UICorner")
+		if uc then
+			local old = uc.CornerRadius
+			uc.CornerRadius = UDim.new(0, 17)
+			self._neonUndo[#self._neonUndo + 1] = function() uc.CornerRadius = old end
+		end
+		rim(search, 17, 60, 1.2, 0.35)
+	end
+	if self.DiscordBtn then rim(self.DiscordBtn, 18, 8, 1.6, 0.1) end
+	if self.UserCard then rim(self.UserCard, 12, 9, 1, 0.55) end
 end
 
 function Library:SetBackground(name)
@@ -6350,6 +6412,11 @@ function Library:CreateWindow(opts)
 	if neon then
 		Library.Background.Name = "Neon"
 		Library.Background.Intensity = 1
+	end
+	if opts.Theme and Themes[opts.Theme] then
+		applyTheme(opts.Theme, true)
+	elseif neon then
+		applyTheme("Neon", true)
 	end
 	local Main = new("Frame", {
 		Name = "Main", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
@@ -6424,8 +6491,10 @@ function Library:CreateWindow(opts)
 			if ic:IsA("ImageLabel") then tintIcon(ic, color, t) else tween(ic, { BackgroundColor3 = color }, t) end
 		end
 		corner(b, 10)
-		b.BackgroundTransparency = 1
+		b.BackgroundTransparency = self.Neon and 0.6 or 1
 		b.BackgroundColor3 = Theme.Hover
+		self._ctrlBacks = self._ctrlBacks or {}
+		self._ctrlBacks[#self._ctrlBacks + 1] = b
 		local hit = hitZone(slot, { Size = UDim2.fromScale(1, 1) })
 		onHover(hit,
 			function()
@@ -6436,7 +6505,7 @@ function Library:CreateWindow(opts)
 			end,
 			function()
 				tween(bsc, { Scale = 1 }, 0.2)
-				tween(b, { BackgroundTransparency = 1 }, 0.2)
+				tween(b, { BackgroundTransparency = self.Neon and 0.6 or 1 }, 0.2)
 				tint(Theme.SubText, 0.2)
 				if iconName == "close" then tween(ic, { Rotation = 0 }, 0.35, Enum.EasingStyle.Back) end
 			end)
@@ -6625,6 +6694,7 @@ function Library:CreateWindow(opts)
 		end)
 	end
 
+	if neon then self:_neonDeco() end
 	self.UserShown = opts.Profile ~= false
 	if not self.UserShown then self:SetUserVisible(false) end
 
