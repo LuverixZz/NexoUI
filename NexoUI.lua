@@ -4622,6 +4622,8 @@ function Window:Toggle(state)
 		canvas.GroupTransparency = 1
 		if rim then rim.Transparency = 1 end
 		if shadow then shadow:Set(false) end
+		self:_neonShow(false)
+		task.delay(0.2, function() if self._tgTok == tok then self:_neonShow(true) end end)
 		if ctrls then ctrls.Visible = false end
 		self._gripHide = true
 		self:_syncGrip()
@@ -4647,6 +4649,7 @@ function Window:Toggle(state)
 		tween(canvas, { GroupTransparency = 1 }, 0.2, Enum.EasingStyle.Quad)
 		if rim then tween(rim, { Transparency = 1 }, 0.2, Enum.EasingStyle.Quad) end
 		if shadow then shadow:Fade(false, 0.2) end
+		self:_neonShow(false)
 		task.delay(0.23, function()
 			if self._tgTok == tok and not self.Visible then
 				main.Visible = false
@@ -6231,14 +6234,40 @@ function Window:_applyBackground()
 	local function acc() return bgAcc() end
 	if bgName == "Neon" then
 		local nsk = NumberSequenceKeypoint.new
-		local function deep() return bgAcc():Lerp(Color3.new(0, 0, 0), 0.7) end
-		-- green glass wash over the whole window, strongest top left
+		local function deep() return bgAcc():Lerp(Color3.new(0, 0, 0), 0.72) end
+		local function lime() return bgAcc():Lerp(Color3.fromRGB(200, 255, 80), 0.35) end
+		local function teal() return bgAcc():Lerp(Color3.fromRGB(30, 230, 170), 0.4) end
+		-- 1. deep green glass over the whole window, brightest at the top left
 		local tint = new("Frame", { Size = UDim2.fromScale(1, 1), ZIndex = 0, Active = false, Parent = layer })
 		self:_bgAdd(tint, "BackgroundTransparency", 0.55, deep)
 		new("UIGradient", { Rotation = 35, Transparency = NumberSequence.new({ nsk(0, 0), nsk(0.55, 0.3), nsk(1, 0.7) }), Parent = tint })
-		-- soft bloom behind the sidebar and the header
-		blob(520, 380, 0.12, 0.08, 0.26, 0.22, 0.42, acc, 10)
-		-- sweeping waves in the lower right, each with a thin lit edge
+		-- 2. aurora: tall soft ribbons of light that sway and drift
+		local function ribbon(cx, cy, w, h, rot, base, col, dx, rr, time)
+			local r
+			if glow then
+				r = new("ImageLabel", { Image = glow, ScaleType = Enum.ScaleType.Stretch, BackgroundTransparency = 1 })
+			else
+				r = new("Frame")
+				new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ nsk(0, 1), nsk(0.6, 0.45), nsk(1, 0) }), Parent = r })
+			end
+			r.AnchorPoint = Vector2.new(0.5, 0.5)
+			r.Size = UDim2.fromScale(w, h)
+			r.Position = UDim2.fromScale(cx, cy)
+			r.Rotation = rot
+			r.ZIndex = 0
+			r.Active = false
+			r.Parent = layer
+			self:_bgAdd(r, glow and "ImageTransparency" or "BackgroundTransparency", base, col)
+			self:_bgLoop(r, { Position = UDim2.fromScale(cx + dx, cy), Rotation = rot + rr }, time)
+		end
+		ribbon(0.27, 0.45, 0.34, 1.3, 14, 0.5, acc, 0.07, -8, 9)
+		ribbon(0.55, 0.5, 0.3, 1.15, -10, 0.42, lime, -0.06, 9, 12)
+		ribbon(0.82, 0.5, 0.38, 1.35, 8, 0.55, acc, -0.05, -7, 10)
+		ribbon(0.1, 0.6, 0.22, 1.0, -16, 0.34, teal, 0.05, 8, 14)
+		ribbon(0.68, 0.7, 0.26, 0.9, 20, 0.3, teal, 0.06, -9, 16)
+		-- 3. bloom behind the logo and the header
+		blob(420, 300, 0.1, 0.06, 0.2, 0.14, 0.45, acc, 10)
+		-- 4. the wave in the lower right: filled, brightest in the corner, with a lit edge on top
 		local function wave(w, h, x0, y0, x1, y1, base, edge, time, rot)
 			local c = new("Frame", {
 				AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromScale(w, h), Position = UDim2.fromScale(x0, y0),
@@ -6255,7 +6284,7 @@ function Window:_applyBackground()
 		wave(1.15, 1.05, 1.0, 1.22, 0.95, 1.14, 0.72, 0.8, 11, -6)
 		wave(0.9, 0.75, 0.78, 1.24, 0.84, 1.17, 0.5, 0.75, 14, 8)
 		wave(0.8, 0.45, 0.32, 1.32, 0.4, 1.26, 0.3, 0.85, 16, -3)
-		-- header strip: green fading downwards, with a lit line underneath
+		-- 5. header strip: green fading downwards, with a lit line underneath
 		local hx = SIDEBAR_W + SIDE_GAP * 2
 		local hdr = new("Frame", { Position = UDim2.fromOffset(hx, 0), Size = UDim2.new(1, -hx, 0, HEADER_H), ZIndex = 0, Active = false, Parent = layer })
 		self:_bgAdd(hdr, "BackgroundTransparency", 0.4, acc)
@@ -6288,24 +6317,29 @@ function Window:SetNeon(on)
 	if on and self.Main then
 		local rings = new("Frame", { Name = "NeonGlow", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0, Active = false, Parent = self.Main })
 		self._neonRings = rings
-		for k = 1, 9 do
-			local e = k * 2.6
+		local WR = self.WR or 12
+		for k = 1, 8 do
+			local e = k * 2.2
 			local r = new("Frame", {
 				AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, e * 2, 1, e * 2),
 				BackgroundTransparency = 1, ZIndex = 0, Active = false, Parent = rings,
 			})
-			corner(r, 12 + e)
-			local base = 0.2 + k * 0.075
-			local st = new("UIStroke", { Stk = "Accent", Thickness = 3, Transparency = base, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = r })
-			local tw = TweenService:Create(st, TweenInfo.new(2.4 + k * 0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = math.min(base + 0.14, 1) })
+			corner(r, WR + e)
+			local base = 0.38 + k * 0.075
+			local st = new("UIStroke", { Stk = "Accent", Thickness = 2.4, Transparency = base, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = r })
+			local tw = TweenService:Create(st, TweenInfo.new(2.6 + k * 0.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = math.min(base + 0.1, 1) })
 			tw:Play()
 			self._neonTw[#self._neonTw + 1] = tw
 			self._loops[#self._loops + 1] = tw
 			if not self.Visible or self.Minimized then pcall(function() tw:Pause() end) end
 		end
 		local line = new("Frame", { Name = "NeonLine", Size = UDim2.fromScale(1, 1), ZIndex = 21, Active = false, Parent = self.Main })
-		corner(line, 12)
-		new("UIStroke", { Stk = "Accent", Thickness = 2.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = line })
+		corner(line, WR)
+		new("UIStroke", { Stk = "Accent", Thickness = 2.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = line })
+		-- a paler core inside the tube, like a real neon sign
+		local core = new("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -3, 1, -3), Parent = line })
+		corner(core, WR - 1)
+		new("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 1, Transparency = 0.62, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = core })
 		self._neonLine = line
 	end
 	for _, b in ipairs(self._ctrlBacks or {}) do
@@ -6316,6 +6350,15 @@ function Window:SetNeon(on)
 end
 
 -- Accent rims and inner glow for the window, sidebar, search box, Discord button and player card.
+function Window:_neonShow(v)
+	for _, k in ipairs({ "_neonRings", "_neonLine" }) do
+		if self[k] then self[k].Visible = v end
+	end
+	for _, o in ipairs(self._neonDecoList or {}) do
+		if o.Parent then o.Visible = v end
+	end
+end
+
 function Window:_neonDeco()
 	for _, o in ipairs(self._neonDecoList or {}) do pcall(function() o:Destroy() end) end
 	self._neonDecoList = {}
@@ -6340,7 +6383,7 @@ function Window:_neonDeco()
 			list[#list + 1] = f
 		end
 	end
-	glowIn(self.Main, 12, 19, 6, 0.4, 3)
+	glowIn(self.Main, self.WR or 12, 19, 6, 0.5, 3)
 	if self.SideWrap then
 		rim(self.SideWrap, 14, 9, 1.5, 0.1)
 		glowIn(self.SideWrap, 14, 9, 4, 0.5, 3)
@@ -6356,7 +6399,13 @@ function Window:_neonDeco()
 		rim(search, 17, 60, 1.2, 0.35)
 	end
 	if self.DiscordBtn then rim(self.DiscordBtn, 18, 8, 1.6, 0.1) end
-	if self.UserCard then rim(self.UserCard, 12, 9, 1, 0.55) end
+	if self.UserCard then rim(self.UserCard, 11, 9, 1, 0.55) end
+	local sb = self.Sidebar
+	if sb then
+		local old = sb.BackgroundTransparency
+		sb.BackgroundTransparency = 0.38
+		self._neonUndo[#self._neonUndo + 1] = function() sb.BackgroundTransparency = Library.Transparency end
+	end
 end
 
 function Library:SetBackground(name)
@@ -6409,9 +6458,12 @@ function Library:CreateWindow(opts)
 	ensureFolder(Library.ConfigFolder)
 
 	local neon = opts.Style == "Neon" or opts.Neon == true
+	local WR = neon and 16 or 12
+	self.WR = WR
 	if neon then
 		Library.Background.Name = "Neon"
 		Library.Background.Intensity = 1
+		Win.H = math.floor(Win.W * 0.574 + 0.5)
 	end
 	if opts.Theme and Themes[opts.Theme] then
 		applyTheme(opts.Theme, true)
@@ -6426,17 +6478,17 @@ function Library:CreateWindow(opts)
 	MainFrame = Main
 	self.Main = Main
 
-	self.Shadow = makeShadow(Main, 12)
+	self.Shadow = makeShadow(Main, WR)
 
 	local Canvas = new("CanvasGroup", {
 		Name = "Canvas", Size = UDim2.fromScale(1, 1), Bg = "Background", BackgroundTransparency = Library.Transparency, Parent = Main,
 	})
-	corner(Canvas, 12)
+	corner(Canvas, WR)
 	TransFrames[#TransFrames + 1] = Canvas
 	self.Canvas = Canvas
 
 	local Outline = new("Frame", { Name = "Outline", Size = UDim2.fromScale(1, 1), ZIndex = 20, Active = false, Parent = Main })
-	corner(Outline, 12)
+	corner(Outline, WR)
 	self.OutlineStroke = stroke(Outline)
 	if neon then self:SetNeon(true) end
 
@@ -6540,6 +6592,7 @@ function Library:CreateWindow(opts)
 	makeShadow(SideWrap, 14, { Steps = 3, Step = 3, Alpha = 0.08, Offset = 3 })
 	local Sidebar = new("Frame", { Size = UDim2.fromScale(1, 1), Bg = "Sidebar", BackgroundTransparency = Library.Transparency, ClipsDescendants = true, Parent = SideWrap })
 	TransFrames[#TransFrames + 1] = Sidebar
+	self.Sidebar = Sidebar
 	corner(Sidebar, 14)
 	stroke(Sidebar)
 	gradient(Sidebar, 200)

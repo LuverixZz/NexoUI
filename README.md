@@ -136,7 +136,7 @@ Tabs with the same `Group` text are listed under one heading in the sidebar.
 | `Discord` | string, table or `false` | Invite for the sidebar button and the Home card. See below |
 | `Profile` | boolean | `false` hides the player card at the bottom of the sidebar |
 | `ToggleButton` | boolean | `false` removes the small bar at the top that shows/hides the UI |
-| `Style` | string | `"Neon"` gives the window a glowing accent outline, a green glass background with slow moving waves, and an arrow on the active tab. Leave it out for the normal look |
+| `Style` | string | `"Neon"` gives the window a glowing outline with a pale core, a green glass background with slowly drifting aurora light and a wave in the lower right, a see-through sidebar, and an arrow on the active tab. The window is also a little shorter. Leave it out for the normal look |
 | `Theme` | string | Start with a theme other than the default, for example `"Ocean"`. With `Style = "Neon"` and no `Theme`, the green `"Neon"` theme is used |
 
 ### Neon style
