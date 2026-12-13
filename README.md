@@ -8,32 +8,44 @@ Not tested on every executor. If something breaks, open an issue with the execut
 
 ## Screenshots
 
-Taken from `Example.lua` on a phone, theme Aurora. The player name in the sidebar card is replaced.
+Taken from `Example.lua`, theme Aurora. Just the components, nothing else.
+
+Cards:
 
 <p>
-<img src="docs/images/switch.webp" width="49%" alt="Switches">
-<img src="docs/images/switch-options.webp" width="49%" alt="Switch with settings panel">
+<img src="docs/images/card-switch-basic.webp" width="32%" alt="Switches">
+<img src="docs/images/card-switch-master.webp" width="32%" alt="Master and child switches">
+<img src="docs/images/card-slider-integer.webp" width="32%" alt="Sliders">
 </p>
 <p>
-<img src="docs/images/slider.webp" width="49%" alt="Sliders">
-<img src="docs/images/input.webp" width="49%" alt="Textbox and keybind">
+<img src="docs/images/card-input-box.webp" width="32%" alt="Textbox">
+<img src="docs/images/card-input-keybind.webp" width="32%" alt="Keybind">
+<img src="docs/images/card-dropdown-basic.webp" width="32%" alt="Dropdown">
 </p>
 <p>
-<img src="docs/images/dropdown.webp" width="49%" alt="Dropdowns">
-<img src="docs/images/choice.webp" width="49%" alt="Checkbox, radio and segmented">
+<img src="docs/images/card-dropdown-dynamic.webp" width="32%" alt="Dynamic dropdown">
+<img src="docs/images/card-button-buttons.webp" width="32%" alt="Buttons">
+<img src="docs/images/card-value-stepper.webp" width="32%" alt="Stepper">
+</p>
+<p>
+<img src="docs/images/card-value-progress.webp" width="32%" alt="Progress">
+<img src="docs/images/card-value-color.webp" width="32%" alt="Color picker">
+<img src="docs/images/card-choice-chips.webp" width="32%" alt="Chips">
 </p>
 
 Notifications (info, success, warning, error, with actions, loading):
 
 <p>
-<img src="docs/images/notify-info.webp" width="32%" alt="Info notification">
-<img src="docs/images/notify-success.webp" width="32%" alt="Success notification">
-<img src="docs/images/notify-warning.webp" width="32%" alt="Warning notification">
+<img src="docs/images/notify-info.webp" width="49%" alt="Info notification">
+<img src="docs/images/notify-success.webp" width="49%" alt="Success notification">
 </p>
 <p>
-<img src="docs/images/notify-error.webp" width="32%" alt="Error notification">
-<img src="docs/images/notify-actions.webp" width="32%" alt="Notification with buttons">
-<img src="docs/images/notify-loading.webp" width="32%" alt="Loading notification">
+<img src="docs/images/notify-warning.webp" width="49%" alt="Warning notification">
+<img src="docs/images/notify-error.webp" width="49%" alt="Error notification">
+</p>
+<p>
+<img src="docs/images/notify-actions.webp" width="49%" alt="Actions notification">
+<img src="docs/images/notify-loading.webp" width="49%" alt="Loading notification">
 </p>
 
 Dialogs (info, question, warning, danger, three buttons, with input):
@@ -45,8 +57,8 @@ Dialogs (info, question, warning, danger, three buttons, with input):
 </p>
 <p>
 <img src="docs/images/dialog-danger.webp" width="32%" alt="Danger dialog">
-<img src="docs/images/dialog-three-buttons.webp" width="32%" alt="Three button dialog">
-<img src="docs/images/dialog-input.webp" width="32%" alt="Dialog with input">
+<img src="docs/images/dialog-three-buttons.webp" width="32%" alt="Three-buttons dialog">
+<img src="docs/images/dialog-input.webp" width="32%" alt="Input dialog">
 </p>
 
 ## Load it
