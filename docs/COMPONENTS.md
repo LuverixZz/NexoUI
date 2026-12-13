@@ -532,4 +532,4 @@ Library:Copy("text")
 Library:Unload()
 ```
 
-Window options (`CreateWindow`): `Name`, `Title`, `Subtitle`, `Version`, `ConfigFolder`, `ToggleKey`, `Discord`, `Profile`, `ToggleButton`, `Style`. See the README for what each does and how to turn parts off.
+Window options (`CreateWindow`): `Name`, `Title`, `Subtitle`, `Version`, `ConfigFolder`, `ToggleKey`, `Discord`, `Profile`, `ToggleButton`. See the README for what each does and how to turn parts off.
