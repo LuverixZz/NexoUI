@@ -75,6 +75,10 @@ Read the settings the usual way, from the flags: `Library.Flags.AimFov`, `Librar
 
 ## Checkbox
 
+<p>
+<img src="images/card-choice-checkbox.webp" width="40%" alt="Checkbox">
+</p>
+
 Same as a toggle but drawn as a checkbox. Good for lists of options.
 
 ```lua
@@ -137,6 +141,10 @@ d:Refresh({ "New A", "New B" })   -- replace the list at runtime
 
 ## Radio
 
+<p>
+<img src="images/card-choice-radio-segmented.webp" width="40%" alt="Radio buttons and segmented controls">
+</p>
+
 One choice from a few, all visible.
 
 ```lua
@@ -144,6 +152,10 @@ Sec:AddRadio({ Name = "Target Part", Icon = "user", Options = { "Head", "Torso",
 ```
 
 ## Segmented
+
+<p>
+<img src="images/card-choice-radio-segmented.webp" width="40%" alt="Segmented control, in the same card as radio">
+</p>
 
 One choice from a few, shown as a pill with segments. Fits short words.
 
@@ -231,6 +243,10 @@ b:SetText("Done")
 
 ## Label
 
+<p>
+<img src="images/component-label.webp" width="45%" alt="Label">
+</p>
+
 ```lua
 local info = Sec:AddLabel({ Title = "Status", Text = "Idle" })
 info:Set("Status", "Running")     -- title, text
@@ -239,6 +255,10 @@ info:SetLive("Status", "Typing: abc")   -- for fast updates (for example from On
 ```
 
 ## Divider
+
+<p>
+<img src="images/component-divider.webp" width="45%" alt="Divider">
+</p>
 
 ```lua
 Sec:AddDivider()
@@ -262,6 +282,10 @@ bar:Set(100)   -- runs OnComplete
 
 ## Log
 
+<p>
+<img src="images/component-log.webp" width="70%" alt="Event log">
+</p>
+
 A scrolling box for messages, handy as a console.
 
 ```lua
@@ -277,6 +301,19 @@ log:Clear()
 
 <p>
 <img src="images/card-switch-master.webp" width="40%" alt="Section with master switch">
+</p>
+
+<p>
+<img src="images/card-columns-left.webp" width="40%" alt="Left column">
+<img src="images/card-columns-right.webp" width="40%" alt="Right column">
+</p>
+
+<p>
+<img src="images/card-collapse-open.webp" width="80%" alt="Open section">
+</p>
+
+<p>
+<img src="images/card-collapse-closed.webp" width="80%" alt="Section collapsed at start">
 </p>
 
 A section is a card in a tab.
@@ -300,6 +337,10 @@ Tab:AddSection({
 
 ## Tabs, sub tabs and pages
 
+<p>
+<img src="images/component-tabs.webp" width="30%" alt="Tabs and sub tabs in the sidebar">
+</p>
+
 ```lua
 local Home  = Window:AddTab({ Name = "Main", Icon = "home", Group = "MAIN", Description = "Basic features", Badge = "New" })
 local Misc  = Window:AddTab({ Name = "Misc", Icon = "grid", Group = "MAIN", NoPage = true })   -- parent only, holds sub tabs
@@ -312,6 +353,19 @@ local Stuff = Misc:AddSubTab({ Name = "Stuff", Icon = "list", Description = "Und
 - A tab can have extra pages with `Tab:AddPage({ Name = "Page 2" })`. The returned page takes sections like a tab does, and `Tab:SelectPage(page)` switches to it from code.
 
 ## Home page
+
+<p>
+<img src="images/card-home-server.webp" width="32%" alt="Server card">
+<img src="images/card-home-delta.webp" width="32%" alt="Executor card">
+<img src="images/card-home-discord.webp" width="32%" alt="Discord card">
+</p>
+<p>
+<img src="images/card-home-friends.webp" width="40%" alt="Friends card">
+<img src="images/card-home-monitor.webp" width="40%" alt="Monitor card">
+</p>
+<p>
+<img src="images/home-quick-actions.webp" width="80%" alt="Quick actions">
+</p>
 
 A ready-made dashboard: greeting, player card, server info, executor info, friends, Discord and quick actions.
 
@@ -333,6 +387,12 @@ Quick actions are extra cards in the grid. A plain action runs `Callback()` when
 Create the dashboard right after the window so it is the first tab in the sidebar.
 
 ## Settings page
+
+<p>
+<img src="images/card-settings-notifications.webp" width="32%" alt="Notifications">
+<img src="images/card-settings-lighting.webp" width="32%" alt="Lighting">
+<img src="images/card-settings-keybinds.webp" width="32%" alt="Keybinds">
+</p>
 
 ```lua
 Window:CreateSettingsTab({ Group = "ACCOUNT", Description = "Appearance, notifications and configs." })
