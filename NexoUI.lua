@@ -777,6 +777,7 @@ function pill3D(parent, o)
 		BackgroundColor3 = PW_WHITE, BackgroundTransparency = 0, Parent = host,
 	})
 	round(P.Edge)
+	P.Edge.Visible = false -- the dark lip under 3D buttons is gone; the lift on press stays
 	P.Top = new("Frame", { Name = "Top", Size = UDim2.new(1, 0, 1, -lip), Parent = host })
 	P.Face = new("Frame", {
 		Name = "Face", Size = UDim2.fromScale(1, 1), BackgroundColor3 = PW_WHITE, BackgroundTransparency = 0, Parent = P.Top,
