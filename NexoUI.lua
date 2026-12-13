@@ -426,6 +426,14 @@ local function applyTheme(name, instant)
 		Theme.AccentText = (ac.R * 0.299 + ac.G * 0.587 + ac.B * 0.114) > 0.55 and Color3.fromRGB(12, 12, 12) or Color3.new(1, 1, 1)
 		Theme.Soft = Theme.Element:Lerp(ac, 0.16)
 	end
+	if Library.NeonOn and (Theme.Background.R * 0.299 + Theme.Background.G * 0.587 + Theme.Background.B * 0.114) < 0.4 then
+		-- Neon style: every surface and edge picks up a little of the accent
+		local a = Theme.Accent
+		for key, mix in pairs({ Background = 0.1, Sidebar = 0.13, Card = 0.11, Element = 0.15, Hover = 0.24, Stroke = 0.4 }) do
+			Theme[key] = Theme[key]:Lerp(a, mix)
+		end
+		Theme.Soft = Theme.Element:Lerp(a, 0.16)
+	end
 	Library.ThemeName = name
 	for _, b in ipairs(Bound) do
 		local o, prop, key = b[1], b[2], b[3]
@@ -6216,7 +6224,7 @@ function Window:_applyBackground()
 	local function acc() return bgAcc() end
 	if bgName == "Neon" then
 		local nsk = NumberSequenceKeypoint.new
-		local function deep() return bgAcc():Lerp(Color3.new(0, 0, 0), 0.62) end
+		local function deep() return bgAcc():Lerp(Color3.new(0, 0, 0), 0.5) end
 		-- green glass wash over the whole window, strongest top left
 		local tint = new("Frame", { Size = UDim2.fromScale(1, 1), ZIndex = 0, Active = false, Parent = layer })
 		self:_bgAdd(tint, "BackgroundTransparency", 0.95, deep)
@@ -6251,6 +6259,8 @@ end
 function Window:SetNeon(on)
 	on = on and true or false
 	self.Neon = on
+	Library.NeonOn = on
+	applyTheme(Library.ThemeName, false)
 	for _, tw in ipairs(self._neonTw or {}) do
 		pcall(function() tw:Cancel() end)
 		for i = #self._loops, 1, -1 do
@@ -6264,15 +6274,15 @@ function Window:SetNeon(on)
 	if on and self.Main then
 		local rings = new("Frame", { Name = "NeonGlow", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0, Active = false, Parent = self.Main })
 		self._neonRings = rings
-		for k = 1, 7 do
-			local e = k * 2.4
+		for k = 1, 9 do
+			local e = k * 2.6
 			local r = new("Frame", {
 				AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, e * 2, 1, e * 2),
 				BackgroundTransparency = 1, ZIndex = 0, Active = false, Parent = rings,
 			})
 			corner(r, 12 + e)
-			local base = 0.3 + k * 0.09
-			local st = new("UIStroke", { Stk = "Accent", Thickness = 2.6, Transparency = base, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = r })
+			local base = 0.2 + k * 0.075
+			local st = new("UIStroke", { Stk = "Accent", Thickness = 3, Transparency = base, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = r })
 			local tw = TweenService:Create(st, TweenInfo.new(2.4 + k * 0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = math.min(base + 0.14, 1) })
 			tw:Play()
 			self._neonTw[#self._neonTw + 1] = tw
@@ -6281,7 +6291,7 @@ function Window:SetNeon(on)
 		end
 		local line = new("Frame", { Name = "NeonLine", Size = UDim2.fromScale(1, 1), ZIndex = 21, Active = false, Parent = self.Main })
 		corner(line, 12)
-		new("UIStroke", { Stk = "Accent", Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = line })
+		new("UIStroke", { Stk = "Accent", Thickness = 2.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = line })
 		self._neonLine = line
 	end
 	for _, t in ipairs(self.Tabs or {}) do pcall(paintTab, t, false) end
