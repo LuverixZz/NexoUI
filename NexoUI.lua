@@ -6916,35 +6916,101 @@ do
 	local BAD = Color3.fromRGB(226, 62, 72)
 	local BLACK, WHITE = Color3.new(0, 0, 0), Color3.new(1, 1, 1)
 
-	-- Round 3D badge behind the Nexo icon: bottom lip + gradient face + soft gloss.
+	-- Nexo mark: an "N" built from frames, so it needs no image and follows the theme accent.
 FX.OrbList = {}
+function FX.NexoMark(parent, S, z)
+	local box = new("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(S, S), ZIndex = z, Parent = parent,
+	})
+	local H, Wd, T = S * 0.64, S * 0.56, S * 0.18
+	local dx, dy = Wd - T, H - T
+	local L = math.sqrt(dx * dx + dy * dy) + T * 0.1
+	local ang = -math.deg(math.atan2(dx, dy))
+	local function part(cx, cy, w, h, rot, ox, oy, shadow, zi)
+		local f = new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, cx + ox, 0.5, cy + oy), Size = UDim2.fromOffset(w, h),
+			Rotation = rot, ZIndex = zi, Parent = box,
+			BackgroundColor3 = shadow and BLACK or nil, BackgroundTransparency = shadow and 0.5 or 0, Bg = (not shadow) and "Accent" or nil,
+		})
+		corner(f, math.max(2, math.floor(T * 0.42)))
+		if not shadow then
+			local sheen = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, ZIndex = zi + 1, Parent = f })
+			corner(sheen, math.max(2, math.floor(T * 0.42)))
+			new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ KP(0, 0.35), KP(0.5, 0.85), KP(1, 1) }), Parent = sheen })
+			local under = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = BLACK, ZIndex = zi + 1, Parent = f })
+			corner(under, math.max(2, math.floor(T * 0.42)))
+			new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ KP(0, 1), KP(0.6, 0.9), KP(1, 0.6) }), Parent = under })
+		end
+		return f
+	end
+	local function draw(ox, oy, shadow, zi)
+		part(-dx / 2, 0, T, H, 0, ox, oy, shadow, zi)
+		part(dx / 2, 0, T, H, 0, ox, oy, shadow, zi)
+		part(0, 0, T, L, ang, ox, oy, shadow, zi + 1)
+	end
+	draw(0, S * 0.07, true, z)
+	draw(0, 0, false, z + 2)
+	return box
+end
+
+-- Round 3D badge behind the Nexo mark: ground shadow, accent lip, shaded sphere face, rim light, bounce glow and specular.
 function FX.Orb(parent, d, center, z, iconSize)
 	local root = new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = center, Size = UDim2.fromOffset(d, d), ZIndex = z, Parent = parent,
 	})
-	local lipC = function() return Theme.Accent:Lerp(BLACK, 0.55) end
+	local cast = new("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 5), Size = UDim2.fromScale(0.84, 0.84),
+		BackgroundColor3 = BLACK, BackgroundTransparency = 0.7, ZIndex = z, Parent = root,
+	})
+	round(cast)
+	local lipC = function() return Theme.Accent:Lerp(BLACK, 0.6) end
 	local lip = new("Frame", {
-		Position = UDim2.fromOffset(0, 2), Size = UDim2.fromScale(1, 1), BackgroundColor3 = lipC(), ZIndex = z, Parent = root,
+		Position = UDim2.fromOffset(0, 3), Size = UDim2.fromScale(1, 1), BackgroundColor3 = lipC(), ZIndex = z, Parent = root,
 	})
 	round(lip)
 	local face = new("Frame", { Size = UDim2.fromScale(1, 1), Bg = "Element", ZIndex = z + 1, Parent = root })
 	round(face)
-	new("UIStroke", { Stk = "Accent", Thickness = 1.5, Transparency = 0.35, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = face })
-	gradient(face, 205)
-	local tint = new("Frame", { Size = UDim2.fromScale(1, 1), Bg = "Accent", BackgroundTransparency = 0.9, ZIndex = z + 1, Parent = face })
-	round(tint)
-	new("UIGradient", {
-		Transparency = NumberSequence.new({ KP(0, 1), KP(0.55, 0.9), KP(1, 0.55) }), Rotation = 90, Parent = tint,
+	new("UIStroke", { Stk = "Accent", Thickness = 1.5, Transparency = 0.3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = face })
+	gradient(face, 215)
+
+	local function layer(zi, props, grad)
+		props.Size = props.Size or UDim2.fromScale(1, 1)
+		props.ZIndex = z + zi
+		props.Parent = face
+		local f = new("Frame", props)
+		round(f)
+		if grad then
+			local gp = grad(f)
+			gp.Parent = f
+			new("UIGradient", gp)
+		end
+		return f
+	end
+	-- light from the top left tints the face with the accent
+	layer(1, { Bg = "Accent", BackgroundTransparency = 0.8 }, function() return {
+		Rotation = 45, Transparency = NumberSequence.new({ KP(0, 0.3), KP(0.5, 0.82), KP(1, 1) }),
+	} end)
+	-- core shadow on the lower right gives the roundness
+	layer(1, { BackgroundColor3 = BLACK, BackgroundTransparency = 0.5 }, function() return {
+		Rotation = 45, Transparency = NumberSequence.new({ KP(0, 1), KP(0.55, 0.88), KP(1, 0.35) }),
+	} end)
+	-- bounce light from the surface below
+	layer(2, {
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -2), Size = UDim2.fromScale(0.72, 0.34), Bg = "Accent", BackgroundTransparency = 0.5,
+	}, function() return { Rotation = 90, Transparency = NumberSequence.new({ KP(0, 1), KP(1, 0.5) }) } end)
+	-- rim light: bright along the top edge, gone by the bottom
+	local rim = layer(3, { Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1 })
+	local rs = new("UIStroke", { Color = WHITE, Thickness = 1.2, Transparency = 0, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = rim })
+	new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ KP(0, 0.35), KP(0.45, 0.85), KP(1, 1) }), Parent = rs })
+	-- soft gloss cap and a small specular dot
+	layer(4, {
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 3), Size = UDim2.fromScale(0.66, 0.36), BackgroundColor3 = WHITE, BackgroundTransparency = 0.8,
+	}, function() return { Rotation = 90, Transparency = NumberSequence.new({ KP(0, 0.35), KP(1, 1) }) } end)
+	layer(5, {
+		Position = UDim2.fromScale(0.2, 0.17), Size = UDim2.fromScale(0.13, 0.13), BackgroundColor3 = WHITE, BackgroundTransparency = 0.35,
 	})
-	local gloss = new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2), Size = UDim2.new(0.74, 0, 0.42, 0),
-		BackgroundColor3 = WHITE, BackgroundTransparency = 0.86, ZIndex = z + 3, Parent = face,
-	})
-	round(gloss)
-	new("UIGradient", { Transparency = NumberSequence.new({ KP(0, 0.3), KP(1, 1) }), Rotation = 90, Parent = gloss })
-	local icon = makeIcon(face, "crown", iconSize or math.floor(d * 0.82), "Accent", {
-		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = z + 2,
-	})
+
+	local icon = FX.NexoMark(face, iconSize or math.floor(d * 0.78), z + 6)
 	FX.OrbList[#FX.OrbList + 1] = { lip = lip, c = lipC }
 	if #FX.OrbList == 1 then
 		Hooks[#Hooks + 1] = function(instant)
