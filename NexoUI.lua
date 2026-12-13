@@ -275,7 +275,7 @@ local Library = {
 	},
 	Transparency = 0, ConfigFolder = ROOT, Listening = false,
 	Background = { Name = "Aurora", Intensity = 0.7, Speed = 1, Color = nil },
-	BackgroundList = { "Aurora", "None" },
+	BackgroundList = { "Aurora", "Neon", "None" },
 	AccentOverride = nil, _dirty = false,
 	Prefs = {
 		AnimSpeed = 1, ScaleMul = 1, LockWindow = false, ConfirmClose = true, Grip = true, FadeIdle = false, FadeLevel = 0.5,
@@ -3593,6 +3593,17 @@ local function paintTab(tab, instant)
 	tween(tab.Bar, { Size = UDim2.fromOffset(3, 0) }, t, Enum.EasingStyle.Quint)
 	if tab.Stk then tween(tab.Stk, { Transparency = 1 }, t) end
 	tween(tab.Label, { TextColor3 = on and Theme.AccentText or Theme.SubText }, t)
+	if tab.Go then
+		local show = on and tab.Window.Neon and true or false
+		if tab.GoOn ~= show then
+			tab.GoOn = show
+			tab.Go.Visible = show
+			if show then
+				tab.Go.Position = UDim2.new(1, -3, 0.5, 0)
+				tween(tab.Go, { Position = UDim2.new(1, -12, 0.5, 0) }, instant and 0 or 0.3, Enum.EasingStyle.Back)
+			end
+		end
+	end
 	if tab.Icon then
 		tween(tab.IconTile, { BackgroundColor3 = on and Theme.AccentText:Lerp(Theme.Accent, 0.1) or Theme.Accent:Lerp(Color3.new(0, 0, 0), 0.06) }, t)
 		tintIcon(tab.Icon, on and Theme.Accent or Theme.AccentText, t)
@@ -3605,6 +3616,10 @@ function Window:_sub(parentTab)
 	listLayout(sf, 3)
 	padding(sf, 14, 3, 0, 0)
 	parentTab.SubFrame = sf
+	if parentTab.Go then
+		parentTab.Go:Destroy()
+		parentTab.Go = nil
+	end
 	parentTab.Chevron = makeIcon(parentTab.Button, "chevron", 12, "SubText", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0) })
 	local zh = hitZone(parentTab.Button, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromOffset(40, 34) })
 	onHover(zh,
@@ -3677,6 +3692,9 @@ function Window:AddTab(opts)
 		TextTruncate = Enum.TextTruncate.AtEnd, Parent = btn,
 	})
 	tab.Button, tab.Bar = btn, bar
+	if not hasBadge then
+		tab.Go = makeIcon(btn, "chevron", 11, "AccentText", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), Rotation = -90, Visible = false, ZIndex = 4 })
+	end
 	Hooks[#Hooks + 1] = function() paintTab(tab, false) end
 	paintTab(tab, true)
 
@@ -4699,6 +4717,11 @@ function Window:CreateSettingsTab(opts)
 	end })
 	ap:AddSlider({ Name = "Transparency", Icon = "contrast", Min = 0, Max = 0.8, Increment = 0.01, Default = Library.Transparency, Flag = "UI_Transparency", Callback = function(v) Library:SetTransparency(v) end })
 	ap:AddDropdown({ Name = "Background", Icon = "image", Options = Library.BackgroundList, Default = Library.Background.Name, AllowNone = false, Flag = "UI_Background", Callback = function(v) Library:SetBackground(v) end })
+	ap:AddToggle({ Name = "Neon Frame", Icon = "sparkles", Default = self.Neon or false, Flag = "UI_NeonFrame", Callback = function(v)
+		for _, w in ipairs(Library.Windows) do
+			if w.SetNeon and (w.Neon or false) ~= v then pcall(w.SetNeon, w, v) end
+		end
+	end })
 	ap:AddSlider({ Name = "Background Glow", Icon = "sparkles", Min = 0.2, Max = 2.5, Increment = 0.05, Default = Library.Background.Intensity, Suffix = "x", Flag = "UI_BackgroundGlow", Callback = function(v) Library:SetBackgroundIntensity(v) end })
 	ap:AddSlider({ Name = "Background Speed", Icon = "gauge", Min = 0.3, Max = 3, Increment = 0.1, Default = 1, Suffix = "x", Flag = "UI_BackgroundSpeed", Callback = function(v) Library:SetBackgroundSpeed(v) end })
 	local bgCol
@@ -6167,7 +6190,8 @@ local function bgAcc() return Library.Background.Color or Theme.Accent end
 function Window:_applyBackground()
 	if not self.Body then return end
 	self:_clearBackground()
-	if Library.Background.Name ~= "Aurora" then return end
+	local bgName = Library.Background.Name
+	if bgName ~= "Aurora" and bgName ~= "Neon" then return end
 	local layer = new("Frame", { Name = "Backdrop", Size = UDim2.fromScale(1, 1), ClipsDescendants = true, ZIndex = 0, Active = false, Parent = self.Canvas or self.Body })
 	self._bgLayer = layer
 	local glow = FX.Assets.glow
@@ -6190,10 +6214,77 @@ function Window:_applyBackground()
 	local function teal() return bgAcc():Lerp(Color3.fromRGB(40, 200, 190), 0.55) end
 	local function lime() return bgAcc():Lerp(Color3.fromRGB(190, 255, 90), 0.4) end
 	local function acc() return bgAcc() end
+	if bgName == "Neon" then
+		local nsk = NumberSequenceKeypoint.new
+		local function deep() return bgAcc():Lerp(Color3.new(0, 0, 0), 0.62) end
+		-- green glass wash over the whole window, strongest top left
+		local tint = new("Frame", { Size = UDim2.fromScale(1, 1), ZIndex = 0, Active = false, Parent = layer })
+		self:_bgAdd(tint, "BackgroundTransparency", 0.95, deep)
+		new("UIGradient", { Rotation = 35, Transparency = NumberSequence.new({ nsk(0, 0), nsk(0.55, 0.3), nsk(1, 0.7) }), Parent = tint })
+		-- soft bloom behind the sidebar and the header
+		blob(520, 380, 0.12, 0.08, 0.26, 0.22, 0.42, acc, 10)
+		-- sweeping waves in the lower right, each with a thin lit edge
+		local function wave(w, h, x0, y0, x1, y1, base, edge, time, rot)
+			local c = new("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromScale(w, h), Position = UDim2.fromScale(x0, y0),
+				Rotation = rot or 0, ZIndex = 0, Active = false, Parent = layer,
+			})
+			new("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = c })
+			self:_bgAdd(c, "BackgroundTransparency", base, acc)
+			new("UIGradient", { Rotation = 62, Transparency = NumberSequence.new({ nsk(0, 0.9), nsk(0.5, 0.35), nsk(1, 0) }), Parent = c })
+			local st = new("UIStroke", { Thickness = 1.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = c })
+			self:_bgAdd(st, "Transparency", edge, acc)
+			new("UIGradient", { Rotation = 62, Transparency = NumberSequence.new({ nsk(0, 1), nsk(0.6, 0.4), nsk(1, 0) }), Parent = st })
+			self:_bgLoop(c, { Position = UDim2.fromScale(x1, y1) }, time)
+		end
+		wave(1.05, 1.0, 0.96, 1.12, 0.9, 1.04, 0.3, 0.85, 11, -8)
+		wave(0.8, 0.72, 0.68, 1.2, 0.76, 1.1, 0.2, 0.7, 14, 10)
+		wave(0.7, 0.55, 0.02, -0.24, 0.1, -0.16, 0.22, 0.8, 13, 0)
+		return
+	end
 	blob(460, 320, 0.30, 0.15, 0.55, 0.40, 0.34, acc, 9)
 	blob(400, 300, 0.85, 0.90, 0.60, 0.62, 0.30, teal, 12)
 	blob(320, 240, 0.65, 0.05, 0.92, 0.30, 0.26, lime, 15)
 end
+end
+
+function Window:SetNeon(on)
+	on = on and true or false
+	self.Neon = on
+	for _, tw in ipairs(self._neonTw or {}) do
+		pcall(function() tw:Cancel() end)
+		for i = #self._loops, 1, -1 do
+			if self._loops[i] == tw then table.remove(self._loops, i) break end
+		end
+	end
+	self._neonTw = {}
+	for _, k in ipairs({ "_neonRings", "_neonLine" }) do
+		if self[k] then pcall(function() self[k]:Destroy() end) self[k] = nil end
+	end
+	if on and self.Main then
+		local rings = new("Frame", { Name = "NeonGlow", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0, Active = false, Parent = self.Main })
+		self._neonRings = rings
+		for k = 1, 7 do
+			local e = k * 2.4
+			local r = new("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, e * 2, 1, e * 2),
+				BackgroundTransparency = 1, ZIndex = 0, Active = false, Parent = rings,
+			})
+			corner(r, 12 + e)
+			local base = 0.3 + k * 0.09
+			local st = new("UIStroke", { Stk = "Accent", Thickness = 2.6, Transparency = base, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = r })
+			local tw = TweenService:Create(st, TweenInfo.new(2.4 + k * 0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = math.min(base + 0.14, 1) })
+			tw:Play()
+			self._neonTw[#self._neonTw + 1] = tw
+			self._loops[#self._loops + 1] = tw
+			if not self.Visible or self.Minimized then pcall(function() tw:Pause() end) end
+		end
+		local line = new("Frame", { Name = "NeonLine", Size = UDim2.fromScale(1, 1), ZIndex = 21, Active = false, Parent = self.Main })
+		corner(line, 12)
+		new("UIStroke", { Stk = "Accent", Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = line })
+		self._neonLine = line
+	end
+	for _, t in ipairs(self.Tabs or {}) do pcall(paintTab, t, false) end
 end
 
 function Library:SetBackground(name)
@@ -6245,6 +6336,11 @@ function Library:CreateWindow(opts)
 	ensureFolder(ROOT)
 	ensureFolder(Library.ConfigFolder)
 
+	local neon = opts.Style == "Neon" or opts.Neon == true
+	if neon then
+		Library.Background.Name = "Neon"
+		Library.Background.Intensity = 1
+	end
 	local Main = new("Frame", {
 		Name = "Main", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromOffset(Win.W, Win.H), Parent = Gui,
@@ -6265,6 +6361,7 @@ function Library:CreateWindow(opts)
 	local Outline = new("Frame", { Name = "Outline", Size = UDim2.fromScale(1, 1), ZIndex = 20, Active = false, Parent = Main })
 	corner(Outline, 12)
 	self.OutlineStroke = stroke(Outline)
+	if neon then self:SetNeon(true) end
 
 	local Body = new("Frame", { Name = "Body", Position = UDim2.fromOffset(0, HEADER_H + 1), Size = UDim2.new(1, 0, 1, -(HEADER_H + 1)), Parent = Canvas })
 	self.Body = Body
@@ -6494,9 +6591,11 @@ function Library:CreateWindow(opts)
 	end, true)
 
 	if hasDisc then
+		local dtone = Color3.fromRGB(88, 101, 242)
+		if typeof(dcfg.Color) == "Color3" then dtone = dcfg.Color elseif self.Neon then dtone = nil end
 		local DP = pill3D(Sidebar, {
 			Name = "DiscordButton", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -58),
-			Size = UDim2.new(1, -16, 0, 35), Lip = 3, Mix = 1, Tone = (typeof(dcfg.Color) == "Color3") and dcfg.Color or Color3.fromRGB(88, 101, 242), ZIndex = 5,
+			Size = UDim2.new(1, -16, 0, 35), Lip = 3, Mix = 1, Tone = dtone, ZIndex = 5,
 		})
 		local dbtn = DP.Host
 		self.DiscordBtn = dbtn

@@ -136,6 +136,15 @@ Tabs with the same `Group` text are listed under one heading in the sidebar.
 | `Discord` | string, table or `false` | Invite for the sidebar button and the Home card. See below |
 | `Profile` | boolean | `false` hides the player card at the bottom of the sidebar |
 | `ToggleButton` | boolean | `false` removes the small bar at the top that shows/hides the UI |
+| `Style` | string | `"Neon"` gives the window a glowing accent outline, a green glass background with slow moving waves, and an arrow on the active tab. Leave it out for the normal look |
+
+### Neon style
+
+```lua
+local Window = Library:CreateWindow({ Name = "Nexo", Title = "My Hub", Style = "Neon" })
+```
+
+It is only a look, nothing else changes. Everything follows the accent color, so a different theme gives a different glow. The user can also switch the outline on and off in Settings (Neon Frame) and pick the Neon background from the Background list. From code, `Window:SetNeon(true or false)` does the same for the outline.
 
 ### Turning parts off
 
