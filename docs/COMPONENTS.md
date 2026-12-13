@@ -22,6 +22,10 @@ Contents: [Common rules](#common-rules) · [Toggle](#toggle) · [Toggle with set
 
 ## Toggle
 
+<p>
+<img src="images/card-switch-basic.webp" width="40%" alt="Switches">
+</p>
+
 ```lua
 local t = Sec:AddToggle({
 	Name = "Auto Farm",
@@ -41,6 +45,10 @@ print(t:Get())     -- true
 | `Options` | Function that fills the settings panel. See the next part |
 
 ## Toggle with settings
+
+<p>
+<img src="images/card-switch-basic.webp" width="40%" alt="Switch with settings button">
+</p>
 
 Give the toggle an `Options` function and it gets a small gear button. Tapping the gear opens a panel under the toggle. The function receives that panel, and you add controls to it the same way you do on a section.
 
@@ -75,6 +83,10 @@ Sec:AddCheckbox({ Name = "Show names", Icon = "eye", Default = true, Flag = "Sho
 
 ## Slider
 
+<p>
+<img src="images/card-slider-integer.webp" width="40%" alt="Sliders">
+</p>
+
 ```lua
 local s = Sec:AddSlider({
 	Name = "Walk Speed", Icon = "bolt",
@@ -89,6 +101,10 @@ The small number box next to the slider lets the user type a value. Turn it off 
 
 ## Stepper
 
+<p>
+<img src="images/card-value-stepper.webp" width="40%" alt="Stepper">
+</p>
+
 Plus and minus buttons. Hold a button to repeat faster.
 
 ```lua
@@ -96,6 +112,11 @@ Sec:AddStepper({ Name = "Quantity", Icon = "hash", Min = 0, Max = 20, Step = 1, 
 ```
 
 ## Dropdown
+
+<p>
+<img src="images/card-dropdown-basic.webp" width="38%" alt="Dropdown">
+<img src="images/card-dropdown-dynamic.webp" width="38%" alt="Dynamic dropdown">
+</p>
 
 ```lua
 local d = Sec:AddDropdown({
@@ -132,6 +153,10 @@ Sec:AddSegmented({ Name = "Speed", Icon = "bolt", Options = { "Slow", "Normal", 
 
 ## Chips
 
+<p>
+<img src="images/card-choice-chips.webp" width="40%" alt="Chips">
+</p>
+
 Pick several. The value is a list.
 
 ```lua
@@ -146,6 +171,10 @@ Sec:AddChips({
 
 ## Textbox
 
+<p>
+<img src="images/card-input-box.webp" width="40%" alt="Textbox">
+</p>
+
 ```lua
 local box = Sec:AddTextbox({
 	Name = "Username", Icon = "edit", Placeholder = "Type a name...", Default = "",
@@ -159,6 +188,10 @@ print(box:Get())
 
 ## Keybind
 
+<p>
+<img src="images/card-input-keybind.webp" width="40%" alt="Keybind">
+</p>
+
 ```lua
 Sec:AddKeybind({
 	Name = "Action", Icon = "keyboard", Default = Enum.KeyCode.F, Flag = "ActionKey",
@@ -171,6 +204,10 @@ While rebinding: any key sets it, Escape cancels, Backspace clears. `Default` is
 
 ## Color picker
 
+<p>
+<img src="images/card-value-color.webp" width="40%" alt="Color picker">
+</p>
+
 ```lua
 Sec:AddColorPicker({ Name = "ESP Color", Icon = "palette", Default = Color3.fromRGB(120, 80, 255), Flag = "EspColor", Callback = function(c) end })
 ```
@@ -178,6 +215,10 @@ Sec:AddColorPicker({ Name = "ESP Color", Icon = "palette", Default = Color3.from
 Value is a `Color3`. The user can also type a hex code.
 
 ## Button
+
+<p>
+<img src="images/card-button-buttons.webp" width="40%" alt="Buttons">
+</p>
 
 ```lua
 Sec:AddButton({ Name = "Teleport", Icon = "globe", ButtonText = "Go", Callback = function() end })
@@ -206,6 +247,10 @@ Sec:AddDivider("Advanced")   -- with a caption
 
 ## Progress
 
+<p>
+<img src="images/card-value-progress.webp" width="40%" alt="Progress">
+</p>
+
 ```lua
 local bar = Sec:AddProgress({
 	Name = "Download", Icon = "down", Min = 0, Max = 100, Default = 0,
@@ -229,6 +274,10 @@ log:Clear()
 ```
 
 ## Sections
+
+<p>
+<img src="images/card-switch-master.webp" width="40%" alt="Section with master switch">
+</p>
 
 A section is a card in a tab.
 
@@ -293,6 +342,21 @@ It adds a page where the user changes the theme, font, accent color, transparenc
 
 ## Notifications
 
+<p>
+<img src="images/notify-info.webp" width="49%" alt="info notification">
+<img src="images/notify-success.webp" width="49%" alt="success notification">
+</p>
+
+<p>
+<img src="images/notify-warning.webp" width="49%" alt="warning notification">
+<img src="images/notify-error.webp" width="49%" alt="error notification">
+</p>
+
+<p>
+<img src="images/notify-actions.webp" width="49%" alt="actions notification">
+<img src="images/notify-loading.webp" width="49%" alt="loading notification">
+</p>
+
 ```lua
 Library:Notify({ Title = "Saved", Content = "Config saved.", Type = "success", Duration = 3 })
 Library:Info("Title", "Text", 3)
@@ -333,6 +397,18 @@ Library:Success("Loaded", "Data is ready.", 3)
 Do Not Disturb (in Settings) hides notifications except warnings and errors.
 
 ## Dialogs
+
+<p>
+<img src="images/dialog-info.webp" width="32%" alt="info dialog">
+<img src="images/dialog-question.webp" width="32%" alt="question dialog">
+<img src="images/dialog-warning.webp" width="32%" alt="warning dialog">
+</p>
+
+<p>
+<img src="images/dialog-danger.webp" width="32%" alt="danger dialog">
+<img src="images/dialog-three-buttons.webp" width="32%" alt="three-buttons dialog">
+<img src="images/dialog-input.webp" width="32%" alt="input dialog">
+</p>
 
 ```lua
 Library:Confirm({
