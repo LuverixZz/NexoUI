@@ -23,7 +23,7 @@ Contents: [Common rules](#common-rules) · [Toggle](#toggle) · [Toggle with set
 ## Toggle
 
 <p>
-<img src="images/card-switch-basic.webp" width="40%" alt="Switches">
+<img src="images/switch.webp" width="40%" alt="Switches">
 </p>
 
 ```lua
@@ -47,7 +47,7 @@ print(t:Get())     -- true
 ## Toggle with settings
 
 <p>
-<img src="images/card-switch-basic.webp" width="40%" alt="Switch with settings button">
+<img src="images/switch-options.webp" width="40%" alt="Switch with a settings button and panel">
 </p>
 
 Give the toggle an `Options` function and it gets a small gear button. Tapping the gear opens a panel under the toggle. The function receives that panel, and you add controls to it the same way you do on a section.
@@ -355,19 +355,10 @@ local Stuff = Misc:AddSubTab({ Name = "Stuff", Icon = "list", Description = "Und
 ## Home page
 
 <p>
-<img src="images/card-home-server.webp" width="32%" alt="Server card">
-<img src="images/card-home-delta.webp" width="32%" alt="Executor card">
-<img src="images/card-home-discord.webp" width="32%" alt="Discord card">
-</p>
-<p>
-<img src="images/card-home-friends.webp" width="40%" alt="Friends card">
-<img src="images/card-home-monitor.webp" width="40%" alt="Monitor card">
-</p>
-<p>
-<img src="images/home-quick-actions.webp" width="80%" alt="Quick actions">
+<img src="images/card-home-discord.webp" width="40%" alt="Discord card (the only part of Home you can set up)">
 </p>
 
-A ready-made dashboard: greeting, player card, server info, executor info, friends, Discord and quick actions.
+A ready-made dashboard: greeting, player card, server info, executor info, friends and quick actions are built in and fixed. The part you can set up is the Discord card (shown above), or you can turn it off.
 
 ```lua
 Window:CreateDashboard({
@@ -387,12 +378,6 @@ Quick actions are extra cards in the grid. A plain action runs `Callback()` when
 Create the dashboard right after the window so it is the first tab in the sidebar.
 
 ## Settings page
-
-<p>
-<img src="images/card-settings-notifications.webp" width="32%" alt="Notifications">
-<img src="images/card-settings-lighting.webp" width="32%" alt="Lighting">
-<img src="images/card-settings-keybinds.webp" width="32%" alt="Keybinds">
-</p>
 
 ```lua
 Window:CreateSettingsTab({ Group = "ACCOUNT", Description = "Appearance, notifications and configs." })
