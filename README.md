@@ -135,7 +135,7 @@ Tabs with the same `Group` text are listed under one heading in the sidebar.
 | `ToggleKey` | Enum.KeyCode | Show/hide key. Default `J` |
 | `Discord` | string, table or `false` | Invite for the sidebar button and the Home card. See below |
 | `Profile` | boolean | `false` hides the player card at the bottom of the sidebar |
-| `ToggleButton` | boolean | `false` removes the small bar at the top that shows/hides the UI |
+| `ToggleButton` | boolean | `false` removes the round button at the top that shows/hides the UI |
 
 ### Turning parts off
 

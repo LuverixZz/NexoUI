@@ -17,7 +17,7 @@ local Window = Library:CreateWindow({
 	ToggleKey = Enum.KeyCode.J,
 	Discord = "discord.gg/yourinvite",   -- set to false to remove the Discord button and card
 	-- Profile = false,                  -- hide the player card in the sidebar
-	-- ToggleButton = false,             -- remove the bar at the top
+	-- ToggleButton = false,             -- remove the round button at the top
 })
 
 local function stamp() return os.date("%H:%M:%S") end
@@ -620,7 +620,7 @@ end
 Window:CreateSettingsTab({ Group = "ACCOUNT" })
 
 Window:LoadAutoConfig()
-Library:Notify({ Title = "NexoUI Tester", Content = "Ready. Press J or the bar at the top to open/close.", Duration = 5, Icon = "crown" })
+Library:Notify({ Title = "NexoUI Tester", Content = "Ready. Press J or the round button at the top to open/close.", Duration = 5, Icon = "crown" })
 end
 
 local okDemo, errDemo = pcall(RunDemo)

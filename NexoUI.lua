@@ -689,7 +689,7 @@ local function iconTile(parent, spec, tile, size, props, static)
 	local p = { Size = UDim2.fromOffset(tile, tile), Parent = parent, BackgroundColor3 = Theme.Hover:Lerp(Theme.Accent, 0.32) }
 	if props then for k, v in pairs(props) do p[k] = v end end
 	local box = new("Frame", p)
-	local r = math.max(6, math.floor(tile * 0.3))
+	local r = math.max(3, math.floor(tile * 0.14))
 	corner(box, r)
 	local st = stroke(box)
 	gradient(box, 168)
@@ -6373,7 +6373,7 @@ function Library:CreateWindow(opts)
 
 	local LOGO_H = 62
 	local logoBlock = new("Frame", { Name = "LogoBlock", Size = UDim2.new(1, 0, 0, LOGO_H), ZIndex = 3, Parent = Sidebar })
-	FX.Orb(logoBlock, 44, UDim2.fromOffset(34, 31), 2, 36)
+	FX.Badge(logoBlock, 44, UDim2.fromOffset(34, 31), 2, 36)
 	local titleRow = new("Frame", { Position = UDim2.fromOffset(66, 14), Size = UDim2.fromOffset(0, 18), AutomaticSize = AutoX, Parent = logoBlock })
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Parent = titleRow })
 	new("TextLabel", { Text = opts.Name or opts.Title or "NexoUI", Font = FONT_BOLD, TextSize = 15, Fg = "Text", Size = UDim2.fromOffset(0, 18), AutomaticSize = AutoX, LayoutOrder = 1, Parent = titleRow })
@@ -6538,15 +6538,11 @@ function Library:CreateWindow(opts)
 	self.SearchInfo = new("TextLabel", { Text = "", TextSize = 12, Fg = "SubText", Size = UDim2.new(1, 0, 0, 16), TextTruncate = Enum.TextTruncate.AtEnd, LayoutOrder = 2, Parent = sHead })
 
 	if opts.ToggleButton ~= false then
-		local PH, THK, MARGIN = 38, 4, 16
+		local D, THK, MARGIN = 54, 4, 16
 		local KP = NumberSequenceKeypoint.new
 		local BLACK, WHITE = Color3.new(0, 0, 0), Color3.new(1, 1, 1)
-		local ttl = tostring(opts.Title or "NexoUI")
-		local keyW = IS_TOUCH and 0 or (math.ceil(textWidth(self.ToggleKey.Name, 10, FONT_BOLD)) + 14)
-		local PW = math.clamp(math.ceil(textWidth(ttl, 12, FONT_BOLD)) + 82 + (keyW > 0 and keyW + 8 or 0), 176, 290)
-		local PHT = PH + THK
-		local HW, HH = PW + MARGIN * 2, PHT + MARGIN * 2
-		local CAP = PH / 2
+		local PHT = D + THK
+		local HW, HH = D + MARGIN * 2, PHT + MARGIN * 2
 
 		local holder = new("Frame", {
 			Name = "ToggleButton", AnchorPoint = Vector2.new(0.5, 0.5),
@@ -6555,32 +6551,32 @@ function Library:CreateWindow(opts)
 		})
 		local shAnchor = new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(PW, PHT), Parent = holder,
+			Size = UDim2.fromOffset(D, PHT), Parent = holder,
 		})
 		local shScale = new("UIScale", { Parent = shAnchor })
-		local sh = makeShadow(shAnchor, CAP, { Steps = 5, Step = 2, Alpha = 0.04, Offset = 4 })
+		local sh = makeShadow(shAnchor, D / 2, { Steps = 5, Step = 2, Alpha = 0.04, Offset = 4 })
 		local stage = new("CanvasGroup", { Size = UDim2.fromScale(1, 1), Parent = holder })
 		local stScale = new("UIScale", { Parent = stage })
 
 		local glow = new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(PW + 8, PHT + 8), Bg = "Accent", BackgroundTransparency = 0.93, ZIndex = 1, Parent = stage,
+			Size = UDim2.fromOffset(D + 8, D + 8), Bg = "Accent", BackgroundTransparency = 0.93, ZIndex = 1, Parent = stage,
 		})
-		corner(glow, CAP + 4)
+		round(glow)
 
 		local root = new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(PW, PHT), ZIndex = 2, Parent = stage,
+			Size = UDim2.fromOffset(D, PHT), ZIndex = 2, Parent = stage,
 		})
 
 		local function shade(a) return Theme.Accent:Lerp(BLACK, a) end
 		local base = new("Frame", {
-			Position = UDim2.fromOffset(0, THK), Size = UDim2.new(1, 0, 0, PH), BackgroundColor3 = shade(0.5), ZIndex = 2, Parent = root,
+			Position = UDim2.fromOffset(0, THK), Size = UDim2.fromOffset(D, D), BackgroundColor3 = shade(0.5), ZIndex = 2, Parent = root,
 		})
-		corner(base, CAP)
+		round(base)
 
-		local face = new("Frame", { Size = UDim2.new(1, 0, 0, PH), Bg = "Card", ZIndex = 3, Parent = root })
-		corner(face, CAP)
+		local face = new("Frame", { Size = UDim2.fromOffset(D, D), Bg = "Card", ZIndex = 3, Parent = root })
+		round(face)
 		stroke(face)
 		local faceGrad = gradient(face, 222)
 
@@ -6588,34 +6584,12 @@ function Library:CreateWindow(opts)
 			tween(base, { BackgroundColor3 = shade(0.5) }, instant and 0 or 0.35)
 		end
 
-		local badge, crown = FX.Orb(face, 34, UDim2.new(0, 23, 0.5, -1), 4, 26)
-
-		local textW = -(52 + (keyW > 0 and keyW + 18 or 14))
-		new("TextLabel", {
-			Text = ttl, Font = FONT_BOLD, TextSize = 12, Fg = "Text", Position = UDim2.fromOffset(52, 5),
-			Size = UDim2.new(1, textW, 0, 16), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4, Parent = face,
-		})
-		new("TextLabel", {
-			Text = IS_TOUCH and "Tap to open" or "Click to open", TextSize = 10, Fg = "SubText", Position = UDim2.fromOffset(52, 21),
-			Size = UDim2.new(1, textW, 0, 12), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4, Parent = face,
-		})
-		if keyW > 0 then
-			local cap = new("Frame", {
-				AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0),
-				Size = UDim2.fromOffset(keyW, 20), Bg = "Element", ZIndex = 4, Parent = face,
-			})
-			corner(cap, 6)
-			stroke(cap)
-			new("TextLabel", {
-				Text = self.ToggleKey.Name, Font = FONT_BOLD, TextSize = 10, Fg = "SubText",
-				TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 5, Parent = cap,
-			})
-		end
+		local crown = FX.CrownMark(face, 38, 4)
 
 		local shine = new("Frame", {
 			Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, BackgroundTransparency = 0.82, Active = false, ZIndex = 7, Parent = face,
 		})
-		corner(shine, CAP)
+		round(shine)
 		local shineGrad = new("UIGradient", {
 			Transparency = NumberSequence.new({ KP(0, 1), KP(0.42, 1), KP(0.5, 0), KP(0.58, 1), KP(1, 1) }),
 			Rotation = 18, Offset = Vector2.new(-1, 0), Parent = shine,
@@ -6690,7 +6664,7 @@ function Library:CreateWindow(opts)
 
 		local hit = hitZone(holder, {
 			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(PW, PHT), ZIndex = 6,
+			Size = UDim2.fromOffset(D, PHT), ZIndex = 6,
 		})
 		onHover(hit,
 			function() hov = true settle() end,
@@ -6917,110 +6891,85 @@ do
 	local BAD = Color3.fromRGB(226, 62, 72)
 	local BLACK, WHITE = Color3.new(0, 0, 0), Color3.new(1, 1, 1)
 
-	-- Nexo mark: an "N" built from frames, so it needs no image and follows the theme accent.
-FX.OrbList = {}
-function FX.NexoMark(parent, S, z)
+FX.BadgeList = {}
+-- Crown mark built from frames, so it needs no image and follows the theme accent.
+function FX.CrownMark(parent, S, z)
 	local box = new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(S, S), ZIndex = z, Parent = parent,
 	})
-	local H, Wd, T = S * 0.64, S * 0.56, S * 0.18
-	local dx, dy = Wd - T, H - T
-	local L = math.sqrt(dx * dx + dy * dy) + T * 0.1
-	local ang = -math.deg(math.atan2(dx, dy))
-	local function part(cx, cy, w, h, rot, ox, oy, shadow, zi)
+	local T = math.max(2, S * 0.1)
+	local pts = {
+		{ -0.29, 0.14 }, { -0.37, -0.18 }, { -0.16, -0.02 }, { 0, -0.29 }, { 0.16, -0.02 }, { 0.37, -0.18 }, { 0.29, 0.14 },
+	}
+	local function bar(x1, y1, x2, y2, oy, shadow, zi)
+		local dx, dy = (x2 - x1) * S, (y2 - y1) * S
 		local f = new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, cx + ox, 0.5, cy + oy), Size = UDim2.fromOffset(w, h),
-			Rotation = rot, ZIndex = zi, Parent = box,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, (x1 + x2) / 2 * S, 0.5, (y1 + y2) / 2 * S + oy),
+			Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + T, T), Rotation = math.deg(math.atan2(dy, dx)), ZIndex = zi, Parent = box,
 			BackgroundColor3 = shadow and BLACK or nil, BackgroundTransparency = shadow and 0.5 or 0, Bg = (not shadow) and "Accent" or nil,
 		})
-		corner(f, math.max(2, math.floor(T * 0.42)))
-		if not shadow then
-			local sheen = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, ZIndex = zi + 1, Parent = f })
-			corner(sheen, math.max(2, math.floor(T * 0.42)))
-			new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ KP(0, 0.35), KP(0.5, 0.85), KP(1, 1) }), Parent = sheen })
-			local under = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = BLACK, ZIndex = zi + 1, Parent = f })
-			corner(under, math.max(2, math.floor(T * 0.42)))
-			new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ KP(0, 1), KP(0.6, 0.9), KP(1, 0.6) }), Parent = under })
+		round(f)
+	end
+	local function dot(x, y, oy, shadow, zi)
+		local f = new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, x * S, 0.5, y * S + oy), Size = UDim2.fromOffset(T * 1.7, T * 1.7), ZIndex = zi, Parent = box,
+			BackgroundColor3 = shadow and BLACK or nil, BackgroundTransparency = shadow and 0.5 or 0, Bg = (not shadow) and "Accent" or nil,
+		})
+		round(f)
+	end
+	local function draw(oy, shadow, zi)
+		for i = 1, #pts - 1 do
+			bar(pts[i][1], pts[i][2], pts[i + 1][1], pts[i + 1][2], oy, shadow, zi)
 		end
-		return f
+		bar(-0.29, 0.14, 0.29, 0.14, oy, shadow, zi)
+		bar(-0.29, 0.29, 0.29, 0.29, oy, shadow, zi)
+		for _, i in ipairs({ 2, 4, 6 }) do
+			dot(pts[i][1], pts[i][2], oy, shadow, zi)
+		end
 	end
-	local function draw(ox, oy, shadow, zi)
-		part(-dx / 2, 0, T, H, 0, ox, oy, shadow, zi)
-		part(dx / 2, 0, T, H, 0, ox, oy, shadow, zi)
-		part(0, 0, T, L, ang, ox, oy, shadow, zi + 1)
-	end
-	draw(0, S * 0.07, true, z)
-	draw(0, 0, false, z + 2)
+	draw(S * 0.06, true, z)
+	draw(0, false, z + 1)
 	return box
 end
 
--- Round 3D badge behind the Nexo mark: ground shadow, accent lip, shaded sphere face, rim light, bounce glow and specular.
-function FX.Orb(parent, d, center, z, iconSize)
+-- Square 3D tile behind the crown: ground shadow, accent lip, shaded face and top gloss.
+function FX.Badge(parent, d, center, z, iconSize)
+	local radius = math.max(4, math.floor(d * 0.14))
 	local root = new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = center, Size = UDim2.fromOffset(d, d), ZIndex = z, Parent = parent,
 	})
 	local cast = new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 5), Size = UDim2.fromScale(0.84, 0.84),
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 5), Size = UDim2.fromScale(0.94, 0.94),
 		BackgroundColor3 = BLACK, BackgroundTransparency = 0.7, ZIndex = z, Parent = root,
 	})
-	round(cast)
+	corner(cast, radius)
 	local lipC = function() return Theme.Accent:Lerp(BLACK, 0.6) end
 	local lip = new("Frame", {
 		Position = UDim2.fromOffset(0, 3), Size = UDim2.fromScale(1, 1), BackgroundColor3 = lipC(), ZIndex = z, Parent = root,
 	})
-	round(lip)
+	corner(lip, radius)
 	local face = new("Frame", { Size = UDim2.fromScale(1, 1), Bg = "Element", ZIndex = z + 1, Parent = root })
-	round(face)
+	corner(face, radius)
 	new("UIStroke", { Stk = "Accent", Thickness = 1.5, Transparency = 0.3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = face })
 	gradient(face, 215)
+	local tint = new("Frame", { Size = UDim2.fromScale(1, 1), Bg = "Accent", BackgroundTransparency = 0.8, ZIndex = z + 2, Parent = face })
+	corner(tint, radius)
+	new("UIGradient", { Rotation = 45, Transparency = NumberSequence.new({ KP(0, 0.3), KP(0.5, 0.82), KP(1, 1) }), Parent = tint })
+	local gloss = new("Frame", { Size = UDim2.new(1, 0, 0.5, 0), BackgroundColor3 = WHITE, BackgroundTransparency = 0.86, ZIndex = z + 3, Parent = face })
+	corner(gloss, radius)
+	new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ KP(0, 0), KP(1, 1) }), Parent = gloss })
 
-	local function layer(zi, props, grad)
-		props.Size = props.Size or UDim2.fromScale(1, 1)
-		props.ZIndex = z + zi
-		props.Parent = face
-		local f = new("Frame", props)
-		round(f)
-		if grad then
-			local gp = grad(f)
-			gp.Parent = f
-			new("UIGradient", gp)
-		end
-		return f
-	end
-	-- light from the top left tints the face with the accent
-	layer(1, { Bg = "Accent", BackgroundTransparency = 0.8 }, function() return {
-		Rotation = 45, Transparency = NumberSequence.new({ KP(0, 0.3), KP(0.5, 0.82), KP(1, 1) }),
-	} end)
-	-- core shadow on the lower right gives the roundness
-	layer(1, { BackgroundColor3 = BLACK, BackgroundTransparency = 0.5 }, function() return {
-		Rotation = 45, Transparency = NumberSequence.new({ KP(0, 1), KP(0.55, 0.88), KP(1, 0.35) }),
-	} end)
-	-- bounce light from the surface below
-	layer(2, {
-		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -2), Size = UDim2.fromScale(0.72, 0.34), Bg = "Accent", BackgroundTransparency = 0.5,
-	}, function() return { Rotation = 90, Transparency = NumberSequence.new({ KP(0, 1), KP(1, 0.5) }) } end)
-	-- rim light: bright along the top edge, gone by the bottom
-	local rim = layer(3, { Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1 })
-	local rs = new("UIStroke", { Color = WHITE, Thickness = 1.2, Transparency = 0, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = rim })
-	new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ KP(0, 0.35), KP(0.45, 0.85), KP(1, 1) }), Parent = rs })
-	-- soft gloss cap and a small specular dot
-	layer(4, {
-		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 3), Size = UDim2.fromScale(0.66, 0.36), BackgroundColor3 = WHITE, BackgroundTransparency = 0.8,
-	}, function() return { Rotation = 90, Transparency = NumberSequence.new({ KP(0, 0.35), KP(1, 1) }) } end)
-	layer(5, {
-		Position = UDim2.fromScale(0.2, 0.17), Size = UDim2.fromScale(0.13, 0.13), BackgroundColor3 = WHITE, BackgroundTransparency = 0.35,
-	})
-
-	local icon = FX.NexoMark(face, iconSize or math.floor(d * 0.78), z + 6)
-	FX.OrbList[#FX.OrbList + 1] = { lip = lip, c = lipC }
-	if #FX.OrbList == 1 then
+	local icon = FX.CrownMark(face, iconSize or math.floor(d * 0.78), z + 4)
+	FX.BadgeList[#FX.BadgeList + 1] = { lip = lip, c = lipC }
+	if #FX.BadgeList == 1 then
 		Hooks[#Hooks + 1] = function(instant)
-			for i = #FX.OrbList, 1, -1 do
-				local o = FX.OrbList[i]
+			for i = #FX.BadgeList, 1, -1 do
+				local o = FX.BadgeList[i]
 				if o.lip.Parent then
 					tween(o.lip, { BackgroundColor3 = o.c() }, instant and 0 or 0.35)
 				else
-					table.remove(FX.OrbList, i)
+					table.remove(FX.BadgeList, i)
 				end
 			end
 		end
